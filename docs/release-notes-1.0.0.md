@@ -1,37 +1,21 @@
-# AsmBench 1.0.0
+# DroidDisasm 1.0.0
 
-First public release.
+Initial release of **DroidDisasm** — an on-device workbench for Android native libraries.
 
-## Highlights
+## Features
 
-- Offline ARM64 / ARM32 disassembly with Capstone 5.0.9.
-- Functions, pseudocode, control-flow and call graphs, hex view, strings,
-  imports, segments, and cross-references.
-- IL2CPP class browser with field offsets, method addresses, and a C# listing.
-- Patch engine with undo and patched `.so` export.
-- Notes and patches persist per library across restarts.
-- Diff against an older file or an installed app.
-- Python scripting console with a documented API and example scripts.
+- **Disassembly** — ARM64 and ARM32 through a vendored Capstone 5.0.9 build.
+- **Functions & Xrefs** — symbols plus prologue scanning for stripped images, Itanium C++ demangling, and caller/callee cross-references.
+- **Control-flow & Call Graphs** — interactive pan-and-zoom graphs.
+- **Relocations & Signatures** — `.rel`/`.rela` browser and masked byte signatures.
+- **Pseudocode & Hex View** — readable instruction reconstruction, hex/ASCII viewer, and hex window around patched addresses.
+- **IL2CPP** — class/field/method inspection, assembly filter, dump dialog, C# listing, and C++ hook skeleton generator.
+- **Patching & Package Rebuild** — NOP, branch invert/always, return values, raw bytes, undo, patched `.so` export, GameGuardian `.lua` script export, and APK rebuild with v2 signing.
+- **Python Console** — embedded Python scripting via `import droiddisasm as dd`.
+- **In-app Updates** — optional check against the public release feed.
 
-## Requirements
+## Package
 
-- Android 8.0 (API 26) or newer.
-- `arm64-v8a`, `armeabi-v7a`, or `x86_64`.
-
-## Known limitations
-
-- Encrypted `global-metadata.dat` is not supported.
-- Pseudocode is heuristic.
-- English is the only shipped language in this release.
-
-## Verification
-
-SHA-256 of the release APK:
-
-```
-f580442e8813f6edec6f38a1b44d21e2cab91c85f04698d85dc849446e4da7e8
-```
-
-Signed with a dedicated release key (certificate SHA-256
-`4324cff9b86eb921829004a9b9af5c5617d2ab378dd3961e19d34e2388e4ae89`).
-The APK is also attached to the release as `AsmBench-1.0.0.apk`.
+- Application ID: `dev.droiddisasm`
+- Version code: `1`
+- Version name: `1.0.0`

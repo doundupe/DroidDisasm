@@ -1,8 +1,8 @@
 # Runtime-style features, offline
 
-AsmBench works on files. It opens an ELF or an installed APK, parses it, and
+DroidDisasm works on files. It opens an ELF or an installed APK, parses it, and
 shows what is inside. Several features normally found in runtime tools still
-make sense here; this page maps each one to the way AsmBench implements it.
+make sense here; this page maps each one to the way DroidDisasm implements it.
 
 Everything below runs on the device, without root, without a second app, and
 without modifying a running process.
@@ -79,7 +79,7 @@ Lua script and shows it in a preview first: **Copy code**, **Save .lua**,
 - Patches in data ranges are emitted as little-endian numeric values.
 - If the library is not loaded, the script shows a toast and returns.
 
-GameGuardian is a separate app. AsmBench does not talk to it; it only writes a
+GameGuardian is a separate app. DroidDisasm does not talk to it; it only writes a
 text script that you run there.
 
 ## 5. Live keyboard input
@@ -89,12 +89,12 @@ keystroke, with no confirmation dialog: class filter, function filter, string
 filter, byte-pattern search, and the jump box. On-screen and hardware keyboards
 both work through the normal Android input path.
 
-There is no injected input layer, because AsmBench is not attached to another
+There is no injected input layer, because DroidDisasm is not attached to another
 process.
 
 ## 6. No background touch
 
-AsmBench never draws over another app and never sends input to one.
+DroidDisasm never draws over another app and never sends input to one.
 
 - No `SYSTEM_ALERT_WINDOW`, no accessibility service, no input injection.
 - The only permissions are `INTERNET` (release feed) and
@@ -126,6 +126,6 @@ struct layout.
 
 ## What this is not
 
-AsmBench does not inject code, does not attach to a running process, does not
+DroidDisasm does not inject code, does not attach to a running process, does not
 modify another app's memory, and does not require root. The runtime-style
 outputs are files: a listing, a hook skeleton, or a Lua script.

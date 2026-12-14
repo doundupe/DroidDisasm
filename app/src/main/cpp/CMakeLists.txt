@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-project(asmbench_core C)
+project(droiddisasm_core C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -21,11 +21,11 @@ set(CAPSTONE_X86_SUPPORT OFF CACHE BOOL "" FORCE)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/capstone
         ${CMAKE_CURRENT_BINARY_DIR}/capstone)
 
-add_library(asmbench_core SHARED asmbench_jni.c)
+add_library(droiddisasm_core SHARED droiddisasm_jni.c)
 
-target_include_directories(asmbench_core PRIVATE
+target_include_directories(droiddisasm_core PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/capstone/include)
 
-target_link_libraries(asmbench_core PRIVATE capstone log)
+target_link_libraries(droiddisasm_core PRIVATE capstone log)
 
-target_compile_options(asmbench_core PRIVATE -O2 -fvisibility=hidden -Wall -Wextra)
+target_compile_options(droiddisasm_core PRIVATE -O2 -fvisibility=hidden -Wall -Wextra)

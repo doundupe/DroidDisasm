@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for taking a look at AsmBench.
+Thanks for taking a look at DroidDisasm.
 
 ## Before you open a pull request
 

@@ -1,6 +1,6 @@
 # DroidDisasm
 
-DroidDisasm (formerly AsmBench) is an on-device workbench for Android native
+DroidDisasm is an on-device workbench for Android native
 libraries. It disassembles ARM64 and ARM32 code, builds function graphs, reads
 IL2CPP metadata, applies byte patches, and compares two builds of the same
 library. No root, no desktop, no account.
@@ -132,7 +132,7 @@ bookmarks, and undo. Scripts are local files; the editor can open and save
 ## Project layout
 
 ```
-app/src/main/java/dev/asmbench/
+app/src/main/java/dev/droiddisasm/
   analysis/   ELF-backed library model, disassembly, pseudocode, patches
   core/       JNI bridge to Capstone
   elf/        ELF32/ELF64 parser
@@ -143,10 +143,9 @@ app/src/main/java/dev/asmbench/
   ui/         listing adapter, graph view, navigation band, theme helpers
 app/src/main/cpp/
   capstone/   vendored Capstone 5.0.9
-  asmbench_jni.c
+  droiddisasm_jni.c
 app/src/main/python/
   droiddisasm.py scripting API
-  asmbench.py compatibility alias
   asmrun.py   script runner with stop support
 app/src/main/assets/scripts/  example scripts
 ```

@@ -7,7 +7,7 @@ import sys
 import threading
 import traceback
 
-import droiddisasm as asmbench
+import droiddisasm as dd
 
 SCRIPT = "script.py"
 
@@ -93,7 +93,7 @@ def run(host, code):
     err = Writer(host, True)
     saved = sys.stdin, sys.stdout, sys.stderr
     sys.stdin, sys.stdout, sys.stderr = io.StringIO(), out, err
-    asmbench._bind(host)
+    dd._bind(host)
     # Lets a traceback quote the failing line, although the script is not a file.
     linecache.cache[SCRIPT] = (len(code), None, code.splitlines(True), SCRIPT)
     try:
@@ -103,8 +103,7 @@ def run(host, code):
             # Stop may have been pressed while Python was still starting.
             if host.cancelled():
                 return "stopped"
-            exec(compiled, {"__name__": "__main__", "asmbench": asmbench,
-                    "droiddisasm": asmbench})
+            exec(compiled, {"__name__": "__main__", "droiddisasm": dd})
         finally:
             _disarm()
         return "ok"
@@ -121,4 +120,4 @@ def run(host, code):
         out.flush()
         err.flush()
         sys.stdin, sys.stdout, sys.stderr = saved
-        asmbench._bind(None)
+        dd._bind(None)

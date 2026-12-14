@@ -44,7 +44,7 @@
             android:layout_height="1dp"
             android:background="@color/ab_border" />
 
-        <dev.asmbench.ui.NavBandView
+        <dev.droiddisasm.ui.NavBandView
             android:id="@+id/band"
             android:layout_width="match_parent"
             android:layout_height="12dp" />
@@ -181,7 +181,7 @@
                         android:layout_height="match_parent"
                         android:divider="@null" />
 
-                    <dev.asmbench.ui.GraphView
+                    <dev.droiddisasm.ui.GraphView
                         android:id="@+id/graph"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"

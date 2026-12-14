@@ -1,5 +1,5 @@
-AsmBench
-Copyright (c) 2026 AsmBench contributors
+DroidDisasm
+Copyright (c) 2026 DroidDisasm contributors
 
 Third-party components
 ----------------------
@@ -18,5 +18,5 @@ only for identification.
 
 Independence
 ------------
-AsmBench is an independent project. It is not affiliated with, endorsed by,
+DroidDisasm is an independent project. It is not affiliated with, endorsed by,
 or sponsored by any commercial disassembler vendor.
