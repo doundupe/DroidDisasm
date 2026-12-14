@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 public final class UpdateChecker {
 
     public static final String ENDPOINT =
-            "https://api.github.com/repos/mdtawhidislamtg/AsmBench/releases/latest";
+            "https://api.github.com/repos/mdtawhidislamtg/DroidDisasm/releases/latest";
 
     public interface Callback {
         /**
