@@ -14,11 +14,20 @@ ELF symbol table to resolve method addresses.
 
 - Attach metadata with **Open metadata** in the start screen, or tap the empty
   IL2CPP tab row.
+- The **Image** chip cycles through `All` and every assembly, so the list can
+  show one assembly at a time.
 - Classes are grouped by namespace and assembly.
 - Each class shows field offsets and method RVAs.
-- **Export → Save .cs (IL2CPP C# listing)** writes the whole dump as C#:
-  namespaces, classes, fields with offsets, and method signatures. Constructors
-  are printed as `ClassName()` and static constructors as `static ClassName()`.
+- **Dump…** (or **Export → IL2CPP API dump…**) opens a panel with type, image,
+  and method counts, an assembly spinner, and a maximum-method field (0 =
+  all). **Save .cs** writes the C# listing; **Save runtime .c** writes one line
+  per method:
+  `//0x1000 Game.Player::public void Update() { }`.
+
+C# output contains namespaces, classes, fields with offsets, and method
+signatures. Constructors are printed as `ClassName()`, static constructors as
+`static ClassName()`, and methods without an address carry a `// no code`
+marker.
 
 The dump is generated from metadata, so it names every type in the file even
 when code is stripped of symbols.
@@ -31,8 +40,12 @@ Tap any method row in the IL2CPP tab to open **C++ hook**.
   parameter for non-static methods, declared parameters, a `using` typedef, an
   `old_` pointer, the detour function, and a `DobbyHook` call with the library
   RVA.
+- Non-static hooks start with `if (instance == nullptr)` and return a
+  type-appropriate default, so a call before the object exists does not read
+  through a null pointer.
 - **Copy code** puts the whole skeleton on the clipboard; **Copy signature**
-  gives just the metadata signature.
+  gives just the metadata signature; **Show code** jumps to the method in the
+  disassembly tab; **Close** dismisses the dialog.
 - Types are mapped from metadata to fixed-width C++ types (`int32_t`,
   `uint32_t`, `Il2CppString *`, `Il2CppArray *`, and so on).
 
@@ -46,14 +59,16 @@ Two ways to look at bytes:
 
 - **HEX VIEW** tab: the whole library, 8 bytes per row, with address and ASCII
   columns, address navigation, and single-step cursor movement.
-- **Hex window (128 bytes)** in the row context menu: a quick modal around any
-  address. Words changed by a patch are highlighted next to the original bytes,
-  so a patch is visible without leaving the disassembly.
+- **Hex window…** in the row context menu: a quick modal around any address
+  with 16, 32, 64, 128, 256, or 512 bytes. Words changed by a patch are
+  highlighted next to the original bytes, so a patch is visible without
+  leaving the disassembly. **Copy hex** copies the shown bytes.
 
 ## 4. GameGuardian patch script
 
-**Export → Save .lua (GameGuardian patches)** turns the current patch list into
-a Lua script.
+**Export → GameGuardian script (.lua)…** turns the current patch list into a
+Lua script and shows it in a preview first: **Copy code**, **Save .lua**,
+**Close**.
 
 - The target name is the library file name, e.g. `libil2cpp.so`.
 - Ranges are merged PT_LOAD segments, in the same order GameGuardian reports

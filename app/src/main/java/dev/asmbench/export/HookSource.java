@@ -55,6 +55,11 @@ public final class HookSource {
         out.append(returnType).append(' ').append(safe).append('(');
         appendParameters(out, method, true);
         out.append(") {\n");
+        if (!method.isStatic) {
+            out.append("    if (instance == nullptr) {\n        ");
+            out.append(defaultReturn(method.returnType));
+            out.append("\n    }\n");
+        }
         out.append("    if (").append(hookFlag).append(") {\n");
         appendHookBody(out, method);
         out.append("    }\n");
@@ -90,6 +95,15 @@ public final class HookSource {
         } else {
             out.append("        return nullptr; // object result\n");
         }
+    }
+
+    /** Value returned when a non-static hook is called without an instance. */
+    private static String defaultReturn(String type) {
+        if ("void".equals(type) || "System.Void".equals(type)) return "return;";
+        if ("bool".equals(type) || "System.Boolean".equals(type)) return "return false;";
+        if ("string".equals(type) || "System.String".equals(type)) return "return nullptr;";
+        if (isPrimitiveNumber(type)) return "return 0;";
+        return "return nullptr;";
     }
 
     private static void appendParameters(StringBuilder out, Metadata.Method method,

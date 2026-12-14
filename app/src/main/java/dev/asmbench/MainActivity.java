@@ -18,12 +18,15 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ArrayAdapter;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -145,7 +148,11 @@ public final class MainActivity extends AppCompatActivity {
     private List<Long> xrefs = new ArrayList<>();
     private long xrefTarget = -1;
     private String exportKind;
+    private String exportImage;
+    private int exportMax;
     private int il2cppClass = -1;
+    private int il2cppImage = -1;
+    private int dumpMax = 5000;
     private int diffMode;
     private Library diffOld;
     private String diffOldName = "";
@@ -435,6 +442,12 @@ public final class MainActivity extends AppCompatActivity {
             labels = new String[]{getString(R.string.diff_chip_diff),
                     getString(R.string.diff_chip_changed), getString(R.string.diff_chip_added),
                     getString(R.string.diff_chip_removed), getString(R.string.diff_chip_moved)};
+        } else if (tab == TAB_IL2CPP && library != null && library.metadata() != null) {
+            Metadata metadata = library.metadata();
+            String image = il2cppImage < 0 ? getString(R.string.il2cpp_all)
+                    : metadata.imageName(il2cppImage);
+            labels = new String[]{getString(R.string.il2cpp_image, image),
+                    getString(R.string.il2cpp_dump)};
         }
         if (labels == null) {
             chipScroll.setVisibility(View.GONE);
@@ -456,6 +469,16 @@ public final class MainActivity extends AppCompatActivity {
                 } else if (tab == TAB_DIFF) {
                     diffMode = index;
                     rebuild();
+                } else if (tab == TAB_IL2CPP) {
+                    if (index == 0 && library != null && library.metadata() != null) {
+                        int count = library.metadata().imageCount();
+                        il2cppImage++;
+                        if (il2cppImage >= count) il2cppImage = -1;
+                        il2cppClass = -1;
+                        rebuild();
+                    } else if (index == 1) {
+                        showDumpDialog();
+                    }
                 }
                 buildChips();
             });
@@ -1080,9 +1103,11 @@ public final class MainActivity extends AppCompatActivity {
         Il2CppResolver.resolve(library);
         persistMetadata(library.path(), metadata.bytes());
         il2cppClass = -1;
+        il2cppImage = -1;
         appendOutput("IL2CPP metadata v" + metadata.version + " — "
                 + metadata.typeCount() + " types, "
                 + metadata.imageCount() + " images");
+        buildChips();
         selectTab(TAB_IL2CPP);
     }
 
@@ -1277,6 +1302,7 @@ public final class MainActivity extends AppCompatActivity {
         xrefs.clear();
         xrefTarget = -1;
         il2cppClass = -1;
+        il2cppImage = -1;
         diffOld = null;
         diffOldName = "";
         diffItems.clear();
@@ -1316,6 +1342,19 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private String displayNameOf(Uri uri) {
+        try (android.database.Cursor cursor = getContentResolver().query(uri,
+                new String[]{android.provider.OpenableColumns.DISPLAY_NAME},
+                null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int column = cursor.getColumnIndex(
+                        android.provider.OpenableColumns.DISPLAY_NAME);
+                if (column >= 0) {
+                    String shown = cursor.getString(column);
+                    if (shown != null && !shown.isEmpty()) return shown;
+                }
+            }
+        } catch (Exception ignored) {
+        }
         String name = uri.getLastPathSegment();
         if (name == null || name.isEmpty()) name = uri.toString();
         int slash = name.lastIndexOf('/');
@@ -1870,7 +1909,9 @@ public final class MainActivity extends AppCompatActivity {
         }
         List<Row> built = new ArrayList<>();
         String needle = filterText.toLowerCase(Locale.US);
+        String image = il2cppImage >= 0 ? metadata.imageName(il2cppImage) : null;
         for (Metadata.Type type : metadata.types()) {
+            if (image != null && !image.equals(type.assembly)) continue;
             String declaration = type.declaration();
             if (!needle.isEmpty()
                     && !declaration.toLowerCase(Locale.US).contains(needle)
@@ -2712,22 +2753,42 @@ public final class MainActivity extends AppCompatActivity {
         body.setPadding(pad, pad, pad, pad);
         ScrollView scroller = new ScrollView(this);
         scroller.addView(body);
-        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-        int height = Math.round(320 * getResources().getDisplayMetrics().density);
-        frame.addView(scroller, new android.widget.FrameLayout.LayoutParams(
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int height = Math.round(300 * getResources().getDisplayMetrics().density);
+        content.addView(scroller, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, height));
 
         String head = owner.name() + "::" + method.name;
         final String signature = method.signature;
-        new AlertDialog.Builder(this)
+        final long target = method.address;
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.hook_title, head))
-                .setView(frame)
-                .setPositiveButton(R.string.hook_copy,
-                        (dialog, which) -> copy(code))
-                .setNeutralButton(R.string.hook_signature,
-                        (dialog, which) -> copy(signature))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .setView(content)
+                .create();
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout firstRow = new LinearLayout(this);
+        firstRow.setOrientation(LinearLayout.HORIZONTAL);
+        firstRow.setGravity(Gravity.CENTER);
+        firstRow.addView(button(getString(R.string.hook_copy), () -> copy(code)));
+        firstRow.addView(button(getString(R.string.hook_signature), () -> copy(signature)));
+        LinearLayout secondRow = new LinearLayout(this);
+        secondRow.setOrientation(LinearLayout.HORIZONTAL);
+        secondRow.setGravity(Gravity.CENTER);
+        secondRow.addView(button(getString(R.string.hook_show), () -> {
+            dialog.dismiss();
+            if (target > 0) navigateTo(target, true);
+        }));
+        secondRow.addView(button(getString(R.string.dlg_close), dialog::dismiss));
+        actions.addView(firstRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(36)));
+        actions.addView(secondRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(36)));
+        content.addView(actions, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(72)));
+        dialog.show();
     }
 
     private void showHexWindow(long address) {
@@ -2738,40 +2799,16 @@ public final class MainActivity extends AppCompatActivity {
             return;
         }
         byte[] data = library.originalBytes();
-        int length = (int) Math.min(128, data.length - file);
-        length -= length % 8;
-
-        SpannableStringBuilder text = new SpannableStringBuilder();
-        Ui.append(text, getString(R.string.hex_title, Ui.address(address)) + "\n",
-                Ui.color(this, R.color.ab_name));
-        Ui.append(text, "file 0x" + Long.toHexString(file).toUpperCase(Locale.US)
-                        + "  " + length + " bytes\n\n",
-                Ui.color(this, R.color.ab_dim));
-        StringBuilder copy = new StringBuilder(length * 3);
-
-        for (int row = 0; row * 8 < length; row++) {
-            long rowAddress = address + row * 8L;
-            Ui.append(text, Ui.address(rowAddress) + "  ",
-                    Ui.color(this, R.color.ab_address));
-            for (int i = 0; i < 8 && row * 8 + i < length; i++) {
-                int value = data[(int) file + row * 8 + i] & 0xff;
-                boolean changed = byteChanged(address + row * 8 + i, value);
-                Ui.append(text, String.format(Locale.US, "%02X ", value),
-                        Ui.color(this, changed ? R.color.ab_number : R.color.ab_text));
-                if (copy.length() > 0) copy.append(' ');
-                copy.append(String.format(Locale.US, "%02X", value));
-            }
-            Ui.append(text, " ", Ui.color(this, R.color.ab_dim));
-            for (int i = 0; i < 8 && row * 8 + i < length; i++) {
-                int value = data[(int) file + row * 8 + i] & 0xff;
-                char shown = value >= 0x20 && value <= 0x7e ? (char) value : '.';
-                Ui.append(text, String.valueOf(shown), Ui.color(this, R.color.ab_string));
-            }
-            text.append('\n');
+        int available = (int) Math.min(512, data.length - file);
+        available -= available % 8;
+        if (available <= 0) {
+            appendOutput(getString(R.string.not_found));
+            return;
         }
 
+        int[] shown = {(int) Math.min(128, available)};
+        StringBuilder hexOut = new StringBuilder();
         TextView body = new TextView(this);
-        body.setText(text);
         body.setTextSize(10f);
         body.setTypeface(android.graphics.Typeface.MONOSPACE);
         body.setTextIsSelectable(true);
@@ -2779,17 +2816,71 @@ public final class MainActivity extends AppCompatActivity {
         body.setPadding(pad, pad, pad, pad);
         ScrollView scroller = new ScrollView(this);
         scroller.addView(body);
-        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-        int height = Math.round(340 * getResources().getDisplayMetrics().density);
-        frame.addView(scroller, new android.widget.FrameLayout.LayoutParams(
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int height = Math.round(300 * getResources().getDisplayMetrics().density);
+        content.addView(scroller, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, height));
 
-        String hex = copy.toString();
+        Runnable render = () -> {
+            byte[] bytes = library.originalBytes();
+            int length = Math.min(shown[0], bytes.length - (int) file);
+            length -= length % 8;
+            if (length <= 0) length = 8;
+            SpannableStringBuilder text = new SpannableStringBuilder();
+            Ui.append(text, getString(R.string.hex_title, Ui.address(address)) + "\n",
+                    Ui.color(this, R.color.ab_name));
+            Ui.append(text, "file 0x" + Long.toHexString(file).toUpperCase(Locale.US)
+                            + "  " + length + " bytes\n\n",
+                    Ui.color(this, R.color.ab_dim));
+            hexOut.setLength(0);
+            for (int row = 0; row * 8 < length; row++) {
+                long rowAddress = address + row * 8L;
+                Ui.append(text, Ui.address(rowAddress) + "  ",
+                        Ui.color(this, R.color.ab_address));
+                for (int i = 0; i < 8 && row * 8 + i < length; i++) {
+                    int value = bytes[(int) file + row * 8 + i] & 0xff;
+                    boolean changed = byteChanged(address + row * 8 + i, value);
+                    Ui.append(text, String.format(Locale.US, "%02X ", value),
+                            Ui.color(this, changed ? R.color.ab_number : R.color.ab_text));
+                    if (hexOut.length() > 0) hexOut.append(' ');
+                    hexOut.append(String.format(Locale.US, "%02X", value));
+                }
+                Ui.append(text, " ", Ui.color(this, R.color.ab_dim));
+                for (int i = 0; i < 8 && row * 8 + i < length; i++) {
+                    int value = bytes[(int) file + row * 8 + i] & 0xff;
+                    char character = value >= 0x20 && value <= 0x7e ? (char) value : '.';
+                    Ui.append(text, String.valueOf(character),
+                            Ui.color(this, R.color.ab_string));
+                }
+                text.append('\n');
+            }
+            body.setText(text);
+        };
+        render.run();
+
+        HorizontalScrollView sizeScroll = new HorizontalScrollView(this);
+        LinearLayout sizes = new LinearLayout(this);
+        sizes.setOrientation(LinearLayout.HORIZONTAL);
+        sizes.setGravity(Gravity.CENTER_VERTICAL);
+        for (int size : new int[]{16, 32, 64, 128, 256, 512}) {
+            if (size > available) continue;
+            sizes.addView(button(String.valueOf(size), () -> {
+                shown[0] = size;
+                render.run();
+            }));
+        }
+        sizeScroll.addView(sizes);
+        content.addView(sizeScroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(40)));
+
         new AlertDialog.Builder(this)
                 .setTitle(Ui.address(address))
-                .setView(frame)
-                .setPositiveButton(R.string.hex_copy, (dialog, which) -> copy(hex))
-                .setNegativeButton(android.R.string.cancel, null)
+                .setView(content)
+                .setPositiveButton(R.string.hex_copy,
+                        (dialog, which) -> copy(hexOut.toString()))
+                .setNegativeButton(R.string.dlg_close, null)
                 .show();
     }
 
@@ -3264,8 +3355,8 @@ public final class MainActivity extends AppCompatActivity {
         labels.add(getString(R.string.export_c));
         kinds.add("c_all");
         if (library.metadata() != null) {
-            labels.add(getString(R.string.export_cs));
-            kinds.add("cs");
+            labels.add(getString(R.string.export_dump));
+            kinds.add("dump");
         }
         if (!library.patches().isEmpty()) {
             labels.add(getString(R.string.export_so));
@@ -3284,21 +3375,150 @@ public final class MainActivity extends AppCompatActivity {
                 .setTitle(R.string.menu_export)
                 .setItems(items, (dialog, which) -> {
                     String kind = kinds.get(which);
-                    exportKind = kind;
-                    String name = library.displayName().replaceAll(
-                            "[^A-Za-z0-9._-]", "_");
-                    String extension = kind.equals("lst") ? ".lst"
-                            : kind.equals("cs") ? ".cs"
-                            : kind.equals("gg") ? ".lua"
-                            : kind.equals("so") ? ".so"
-                            : kind.equals("c_one") || kind.equals("c_all") ? ".c"
-                            : ".txt";
-                    if (!name.toLowerCase(Locale.US).endsWith(extension)) {
-                        name = name + extension;
+                    if (kind.equals("dump")) {
+                        showDumpDialog();
+                    } else if (kind.equals("gg")) {
+                        showScriptDialog(GgScript.build(library));
+                    } else {
+                        startExport(kind);
                     }
-                    createDocument.launch(name);
                 })
                 .show();
+    }
+
+    private void startExport(String kind) {
+        if (library == null) return;
+        exportKind = kind;
+        String name = library.displayName().replaceAll(
+                "[^A-Za-z0-9._-]", "_");
+        String extension = kind.equals("lst") ? ".lst"
+                : kind.equals("cs") ? ".cs"
+                : kind.equals("cs_rt") ? ".c"
+                : kind.equals("gg") ? ".lua"
+                : kind.equals("so") ? ".so"
+                : kind.equals("c_one") || kind.equals("c_all") ? ".c"
+                : ".txt";
+        if (!name.toLowerCase(Locale.US).endsWith(extension)) {
+            name = name + extension;
+        }
+        createDocument.launch(name);
+    }
+
+    private void showDumpDialog() {
+        Metadata metadata = library == null ? null : library.metadata();
+        if (metadata == null) {
+            appendOutput(getString(R.string.no_il2cpp));
+            return;
+        }
+        List<String> images = new ArrayList<>();
+        images.add(getString(R.string.il2cpp_all));
+        images.addAll(metadata.imageNames());
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(16);
+        box.setPadding(pad, dp(8), pad, 0);
+
+        TextView stats = new TextView(this);
+        stats.setTypeface(android.graphics.Typeface.MONOSPACE);
+        stats.setTextSize(12f);
+        stats.setTextColor(Ui.color(this, R.color.ab_dim));
+        stats.setText(getString(R.string.dump_stats, metadata.typeCount(),
+                metadata.imageCount(), metadata.methodCount()));
+        box.addView(stats);
+
+        Spinner spinner = new Spinner(this, Spinner.MODE_DROPDOWN);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, images);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        int initial = il2cppImage + 1;
+        if (initial < 0 || initial >= images.size()) initial = 0;
+        spinner.setSelection(initial);
+        box.addView(spinner);
+
+        TextView maxLabel = new TextView(this);
+        maxLabel.setText(R.string.dump_max);
+        maxLabel.setTextColor(Ui.color(this, R.color.ab_dim));
+        maxLabel.setTextSize(12f);
+        box.addView(maxLabel);
+
+        EditText maxInput = new EditText(this);
+        maxInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        maxInput.setText(String.valueOf(dumpMax));
+        box.addView(maxInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.dump_title)
+                .setView(box)
+                .setPositiveButton(R.string.dump_export_cs, null)
+                .setNeutralButton(R.string.dump_export_c, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(ignored -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                prepareDump(spinner, maxInput);
+                startExport("cs");
+                dialog.dismiss();
+            });
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                prepareDump(spinner, maxInput);
+                startExport("cs_rt");
+                dialog.dismiss();
+            });
+        });
+        dialog.show();
+    }
+
+    private void prepareDump(Spinner spinner, EditText maxInput) {
+        Metadata metadata = library == null ? null : library.metadata();
+        if (metadata == null) return;
+        int position = spinner.getSelectedItemPosition();
+        exportImage = position <= 0 ? null : metadata.imageName(position - 1);
+        int max;
+        try {
+            max = Integer.parseInt(maxInput.getText().toString().trim());
+        } catch (NumberFormatException error) {
+            max = 0;
+        }
+        if (max < 0) max = 0;
+        exportMax = max;
+        dumpMax = max;
+    }
+
+    private void showScriptDialog(String script) {
+        TextView body = new TextView(this);
+        body.setText(script);
+        body.setTextSize(10f);
+        body.setTypeface(android.graphics.Typeface.MONOSPACE);
+        body.setTextColor(Ui.color(this, R.color.ab_text));
+        body.setTextIsSelectable(true);
+        int pad = dp(14);
+        body.setPadding(pad, pad, pad, pad);
+        ScrollView scroller = new ScrollView(this);
+        scroller.addView(body);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.addView(scroller, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(280)));
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.gg_preview_title)
+                .setView(content)
+                .create();
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER);
+        actions.addView(button(getString(R.string.hook_copy), () -> copy(script)));
+        actions.addView(button(getString(R.string.gg_save), () -> {
+            dialog.dismiss();
+            startExport("gg");
+        }));
+        actions.addView(button(getString(R.string.dlg_close), dialog::dismiss));
+        content.addView(actions, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(40)));
+        dialog.show();
     }
 
     private void onExportTarget(Uri uri) {
@@ -3324,7 +3544,9 @@ public final class MainActivity extends AppCompatActivity {
                 } else if (kind.equals("diff")) {
                     text.append(buildDiffText());
                 } else if (kind.equals("cs")) {
-                    text.append(ApiDump.build(library));
+                    text.append(ApiDump.build(library, exportImage, exportMax));
+                } else if (kind.equals("cs_rt")) {
+                    text.append(ApiDump.buildRuntime(library, exportImage, exportMax));
                 } else if (kind.equals("gg")) {
                     text.append(GgScript.build(library));
                 } else if (kind.equals("c_one")) {

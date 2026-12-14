@@ -88,6 +88,13 @@ public final class Metadata {
         return imageNames.length;
     }
 
+    /** Total method slots across every type, without resolving signatures. */
+    public int methodCount() {
+        int total = 0;
+        for (Type type : types) total += type.methodCount;
+        return total;
+    }
+
     /** Raw bytes, kept for persistence next to the library. */
     public byte[] bytes() {
         return data;

@@ -33,18 +33,19 @@ No root, no desktop, no account.
 - **Strings and imports** — scan, filter, and follow references.
 - **Xrefs** — who calls a function and what it calls.
 - **Search** — names, code text, strings, and byte patterns with `??` wildcards.
-- **IL2CPP** — classes, field offsets, method addresses, a C# listing, and a
-  C++ hook skeleton for any method. Metadata can be attached from the start
-  screen or from an empty IL2CPP tab.
+- **IL2CPP** — classes, field offsets, method addresses, an assembly filter, a
+  dump dialog with an optional method cap, a C# listing, a runtime-style
+  listing, and a C++ hook skeleton for any method. Metadata can be attached
+  from the start screen or from an empty IL2CPP tab.
 - **Patching** — NOP, branch invert/always, return true/false/int/float, raw
   bytes, undo, and export of the patched `.so`.
-- **Hex window** — 128 bytes around any address, with patched words highlighted
-  next to the original bytes.
+- **Hex window** — 16 to 512 bytes around any address, with patched words
+  highlighted next to the original bytes.
 - **Notes** — bookmarks, comments, renamed functions, and patches persist per
   library and survive a cold start.
 - **Diff** — compare the open library with an older file or installed app.
 - **Export** — `.lst`, `.c`, `.cs`, `.info`, comparison text, a patched `.so`,
-  and a GameGuardian `.lua` patch script.
+  and a GameGuardian `.lua` patch script shown in a preview before saving.
 - **Copy helpers** — address, listing line, byte signature, and file offset.
 - **Updates** — the start screen offers a newer published release with its
   notes, downloads the APK, and hands it to the system installer. Checks run at
