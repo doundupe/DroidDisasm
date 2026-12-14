@@ -206,10 +206,11 @@ public final class MainActivity extends AppCompatActivity {
     private GraphView graph;
     private NavBandView band;
     private TextView status;
+    private TextView fileTitle;
     private TextView output;
     private TextView outputTitle;
     private ScrollView outputScroll;
-    private ProgressBar progress;
+    private View progressOverlay;
     private TextView homeEmpty;
     private TextView homeReturn;
     private LinearLayout history;
@@ -253,10 +254,11 @@ public final class MainActivity extends AppCompatActivity {
         graph = findViewById(R.id.graph);
         band = findViewById(R.id.band);
         status = findViewById(R.id.status);
+        fileTitle = findViewById(R.id.file_title);
         output = findViewById(R.id.output);
         outputTitle = findViewById(R.id.output_title);
         outputScroll = findViewById(R.id.output_scroll);
-        progress = findViewById(R.id.progress);
+        progressOverlay = findViewById(R.id.progress_overlay);
         homeEmpty = findViewById(R.id.home_empty);
         homeReturn = findViewById(R.id.home_return);
         history = findViewById(R.id.history);
@@ -495,7 +497,7 @@ public final class MainActivity extends AppCompatActivity {
             });
             if (i == selected) {
                 chip.setTextColor(Ui.color(this, R.color.ab_accent));
-                chip.setBackgroundColor(Ui.color(this, R.color.ab_selection));
+                chip.setBackgroundResource(R.drawable.bg_chip_selected);
             }
             chips.addView(chip);
         }
@@ -508,7 +510,14 @@ public final class MainActivity extends AppCompatActivity {
         view.setTypeface(android.graphics.Typeface.MONOSPACE);
         view.setTextColor(Ui.color(this, R.color.ab_accent));
         view.setGravity(Gravity.CENTER);
+        view.setMinWidth(dp(44));
+        view.setMinHeight(dp(40));
         view.setPadding(dp(10), 0, dp(10), 0);
+        view.setBackgroundResource(R.drawable.bg_chip);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(40));
+        params.setMarginStart(dp(6));
+        view.setLayoutParams(params);
         view.setOnClickListener(v -> action.run());
         return view;
     }
@@ -516,11 +525,18 @@ public final class MainActivity extends AppCompatActivity {
     private TextView chip(String label, Runnable action) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextSize(11f);
+        view.setTextSize(12f);
         view.setTypeface(android.graphics.Typeface.MONOSPACE);
-        view.setTextColor(Ui.color(this, R.color.ab_dim));
+        view.setTextColor(Ui.color(this, R.color.ab_text_muted));
         view.setGravity(Gravity.CENTER);
-        view.setPadding(dp(8), 0, dp(8), dp(2));
+        view.setPadding(dp(12), 0, dp(12), 0);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(34));
+        params.setMarginEnd(dp(6));
+        view.setLayoutParams(params);
+        view.setBackgroundResource(R.drawable.bg_chip);
+        view.setFocusable(true);
+        view.setClickable(true);
         view.setOnClickListener(v -> action.run());
         return view;
     }
@@ -544,6 +560,36 @@ public final class MainActivity extends AppCompatActivity {
         findViewById(R.id.menu_search).setOnClickListener(v -> selectTab(TAB_SEARCH));
         findViewById(R.id.menu_export).setOnClickListener(v -> showExportDialog());
         findViewById(R.id.menu_help).setOnClickListener(v -> showHelp());
+        findViewById(R.id.menu_overflow).setOnClickListener(v -> showActions());
+    }
+
+    /** One sheet for every library action, so nothing hides behind a swipe. */
+    private void showActions() {
+        String[] labels = {
+                getString(R.string.menu_open),
+                getString(R.string.menu_apps),
+                getString(R.string.menu_jump),
+                getString(R.string.menu_edit),
+                getString(R.string.menu_xrefs),
+                getString(R.string.menu_graph),
+                getString(R.string.menu_pseudo),
+                getString(R.string.menu_python),
+                getString(R.string.menu_search),
+                getString(R.string.menu_export),
+                getString(R.string.menu_help)
+        };
+        final int[] targets = {
+                R.id.menu_open, R.id.menu_apps, R.id.menu_jump,
+                R.id.menu_edit, R.id.menu_xrefs, R.id.menu_graph,
+                R.id.menu_pseudo, R.id.menu_python, R.id.menu_search,
+                R.id.menu_export, R.id.menu_help
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.actions)
+                .setItems(labels, (dialog, which) ->
+                        findViewById(targets[which]).performClick())
+                .setNegativeButton(R.string.dlg_close, null)
+                .show();
     }
 
     private void selectTab(int index) {
@@ -804,10 +850,17 @@ public final class MainActivity extends AppCompatActivity {
             final String tag = LANGUAGES[i];
             TextView item = new TextView(this);
             item.setText(LANGUAGE_NAMES[i]);
-            item.setTextSize(13f);
+            item.setTextSize(14f);
             item.setTypeface(android.graphics.Typeface.MONOSPACE);
             item.setTextColor(Ui.color(this, R.color.ab_text));
-            item.setPadding(dp(12), dp(8), dp(12), dp(8));
+            item.setGravity(Gravity.CENTER_VERTICAL);
+            item.setPadding(dp(16), 0, dp(16), 0);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(48));
+            params.topMargin = dp(8);
+            item.setLayoutParams(params);
+            item.setBackgroundResource(R.drawable.bg_card);
+            item.setFocusable(true);
             item.setOnClickListener(v -> {
                 AppCompatDelegate.setApplicationLocales(
                         LocaleListCompat.forLanguageTags(tag));
@@ -828,10 +881,18 @@ public final class MainActivity extends AppCompatActivity {
             if (uri.isEmpty()) continue;
             TextView item = new TextView(this);
             item.setText(title);
-            item.setTextSize(13f);
+            item.setTextSize(14f);
             item.setTypeface(android.graphics.Typeface.MONOSPACE);
             item.setTextColor(Ui.color(this, R.color.ab_text));
-            item.setPadding(dp(12), dp(8), dp(12), dp(8));
+            item.setGravity(Gravity.CENTER_VERTICAL);
+            item.setPadding(dp(16), 0, dp(16), 0);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
+            params.topMargin = dp(8);
+            item.setLayoutParams(params);
+            item.setBackgroundResource(R.drawable.bg_card);
+            item.setFocusable(true);
+            item.setClickable(true);
             item.setOnClickListener(v -> loadUri(Uri.parse(uri)));
             history.addView(item);
         }
@@ -1360,7 +1421,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void setBusy(boolean busy) {
-        progress.setVisibility(busy ? View.VISIBLE : View.GONE);
+        progressOverlay.setVisibility(busy ? View.VISIBLE : View.GONE);
     }
 
     private String displayNameOf(Uri uri) {
@@ -3341,7 +3402,9 @@ public final class MainActivity extends AppCompatActivity {
         input.setSingleLine(true);
         input.setTextSize(14f);
         input.setTypeface(android.graphics.Typeface.MONOSPACE);
-        input.setPadding(dp(16), dp(12), dp(16), dp(12));
+        input.setTextColor(Ui.color(this, R.color.ab_text));
+        input.setBackgroundResource(R.drawable.bg_input);
+        input.setPadding(dp(14), dp(10), dp(14), dp(10));
         return input;
     }
 
@@ -3794,8 +3857,10 @@ public final class MainActivity extends AppCompatActivity {
     private void updateStatus() {
         if (library == null) {
             status.setText(R.string.home_empty);
+            fileTitle.setText(R.string.app_name);
             return;
         }
+        fileTitle.setText(library.displayName());
         if (cursorAddress < 0) {
             status.setText("no selection     [" + library.displayName() + "]");
             return;
@@ -3826,8 +3891,11 @@ public final class MainActivity extends AppCompatActivity {
 
     private void toggleOutput() {
         ViewGroup.LayoutParams params = outputScroll.getLayoutParams();
-        params.height = params.height == dp(56) ? dp(150) : dp(56);
+        boolean expanded = params.height != dp(56);
+        params.height = expanded ? dp(56) : dp(168);
         outputScroll.setLayoutParams(params);
+        outputTitle.setText(expanded
+                ? R.string.output_window : R.string.output_collapse);
     }
 
     private static final class Row {

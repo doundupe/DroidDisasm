@@ -43,6 +43,9 @@ No root, no desktop, no account.
   highlighted next to the original bytes.
 - **Notes** — bookmarks, comments, renamed functions, and patches persist per
   library and survive a cold start.
+- **Interface** — a fixed toolbar with one action sheet, a dark navy palette
+  with a single green accent, card-style start screen, 48 dp touch targets, and
+  a dimmed busy overlay for long loads.
 - **Diff** — compare the open library with an older file or installed app.
 - **Export** — `.lst`, `.c`, `.cs`, `.info`, comparison text, a patched `.so`,
   and a GameGuardian `.lua` patch script shown in a preview before saving.

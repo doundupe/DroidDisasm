@@ -8,14 +8,16 @@
 
     <LinearLayout
         android:orientation="horizontal"
-        android:background="@color/ab_panel"
+        android:background="@color/ab_surface"
+        android:gravity="center_vertical"
         android:layout_width="match_parent"
-        android:layout_height="44dp">
+        android:layout_height="56dp">
 
-        <TextView
+        <ImageView
             android:id="@+id/picker_back"
-            style="@style/MenuButton"
-            android:text="@string/menu_back" />
+            style="@style/ToolbarIcon"
+            android:contentDescription="@string/menu_back"
+            android:src="@drawable/ic_back" />
 
         <TextView
             android:id="@+id/picker_title"
@@ -25,18 +27,42 @@
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:gravity="center_vertical"
-            android:paddingStart="8dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="12dp"
             android:singleLine="true"
             android:text="@string/pick_app_title"
-            android:textColor="@color/ab_name"
-            android:textSize="15sp" />
+            android:textColor="@color/ab_text"
+            android:textSize="14sp" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ab_border" />
 
     <EditText
         android:id="@+id/picker_search"
         style="@style/DevInput"
         android:layout_width="match_parent"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="12dp"
         android:hint="@string/search_apps" />
+
+    <TextView
+        android:id="@+id/picker_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:letterSpacing="0.12"
+        android:paddingStart="20dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="6dp"
+        android:text="@string/section_libraries"
+        android:textColor="@color/ab_dim"
+        android:textSize="11sp"
+        android:textStyle="bold" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -47,7 +73,7 @@
             android:id="@+id/picker_list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:divider="@color/ab_header"
+            android:divider="@color/ab_border"
             android:dividerHeight="1dp" />
 
         <TextView
@@ -55,15 +81,18 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:gravity="center"
             android:padding="32dp"
             android:text="@string/no_apps"
             android:textColor="@color/ab_dim"
+            android:textSize="14sp"
             android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/picker_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center" />
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/ab_accent" />
     </FrameLayout>
 </LinearLayout>

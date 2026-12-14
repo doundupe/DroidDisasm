@@ -105,6 +105,7 @@ public final class AppPickerActivity extends AppCompatActivity {
     private String savedQuery = "";
 
     private TextView title;
+    private TextView section;
     private EditText search;
     private ListView list;
     private TextView empty;
@@ -125,6 +126,7 @@ public final class AppPickerActivity extends AppCompatActivity {
         });
 
         title = findViewById(R.id.picker_title);
+        section = findViewById(R.id.picker_section);
         search = findViewById(R.id.picker_search);
         list = findViewById(R.id.picker_list);
         empty = findViewById(R.id.picker_empty);
@@ -316,6 +318,7 @@ public final class AppPickerActivity extends AppCompatActivity {
         title.setText(entry.label);
         search.setText("");
         search.setHint(R.string.search_libs);
+        section.setText(R.string.section_libraries);
         refresh();
         list.setSelection(0);
     }
@@ -324,6 +327,7 @@ public final class AppPickerActivity extends AppCompatActivity {
         selected = null;
         title.setText(R.string.pick_app_title);
         search.setHint(R.string.search_apps);
+        section.setText(R.string.section_packages);
         search.setText(savedQuery);
         search.setSelection(search.getText().length());
         refresh();

@@ -7,20 +7,20 @@
 
     <!-- Dark workbench -->
     <path
-        android:fillColor="#101418"
+        android:fillColor="#0A101C"
         android:pathData="M0,0h108v108h-108z" />
 
     <!-- Corner brackets -->
     <path
         android:fillColor="#00000000"
         android:pathData="M34,22 H22 V86 H34"
-        android:strokeColor="#4FC3F7"
+        android:strokeColor="#22C55E"
         android:strokeWidth="4"
         android:strokeLineCap="square" />
     <path
         android:fillColor="#00000000"
         android:pathData="M74,22 H86 V86 H74"
-        android:strokeColor="#4FC3F7"
+        android:strokeColor="#22C55E"
         android:strokeWidth="4"
         android:strokeLineCap="square" />
 
@@ -28,14 +28,14 @@
     <path
         android:fillColor="#00000000"
         android:pathData="M38,82 L54,28 L70,82"
-        android:strokeColor="#E6EDF3"
+        android:strokeColor="#E8EEF7"
         android:strokeWidth="7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:fillColor="#00000000"
         android:pathData="M44,64 H64"
-        android:strokeColor="#E6EDF3"
+        android:strokeColor="#E8EEF7"
         android:strokeWidth="7"
         android:strokeLineCap="round" />
 
@@ -43,10 +43,10 @@
     <path
         android:fillColor="#00000000"
         android:pathData="M38,93 H70"
-        android:strokeColor="#4FC3F7"
+        android:strokeColor="#22C55E"
         android:strokeWidth="4"
         android:strokeLineCap="round" />
     <path
-        android:fillColor="#4FC3F7"
+        android:fillColor="#22C55E"
         android:pathData="M50,16 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
 </vector>

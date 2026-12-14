@@ -2,31 +2,50 @@
 <resources>
 
     <color name="black">#ff000000</color>
+    <color name="white">#ffffffff</color>
 
-    <color name="ab_background">#ff1b1d1e</color>
-    <color name="ab_panel">#ff2b2d30</color>
-    <color name="ab_header">#ff37393d</color>
-    <color name="ab_border">#ff4a4d52</color>
-    <color name="ab_accent">#ff4fc3f7</color>
-    <color name="ab_text">#ffd6d8da</color>
-    <color name="ab_dim">#ff7d8288</color>
-    <color name="ab_address">#ff8c9bab</color>
-    <color name="ab_name">#ffe5c07b</color>
-    <color name="ab_mnemonic">#ff61afef</color>
-    <color name="ab_register">#ffc9d1d9</color>
-    <color name="ab_number">#ff98d1a0</color>
-    <color name="ab_string">#ffe08e79</color>
-    <color name="ab_comment">#ff6fa86f</color>
-    <color name="ab_keyword">#ffc678dd</color>
-    <color name="ab_selection">#ff27405c</color>
-    <color name="ab_edge">#ff4f9de0</color>
-    <color name="ab_edge_taken">#ff4cc35e</color>
-    <color name="ab_edge_not_taken">#ffe0574f</color>
+    <!-- Surfaces: deep navy, low glare, one step per elevation. -->
+    <color name="ab_background">#ff0a101c</color>
+    <color name="ab_surface">#ff111b2c</color>
+    <color name="ab_panel">#ff16213a</color>
+    <color name="ab_header">#ff1a2740</color>
+    <color name="ab_border">#ff26344b</color>
+    <color name="ab_border_strong">#ff3a4c6b</color>
 
-    <color name="band_code">#ff3f7fd0</color>
-    <color name="band_data">#ff9a9a55</color>
-    <color name="band_rodata">#ff8a8f96</color>
-    <color name="band_plt">#ffd878b8</color>
-    <color name="band_other">#ff3a3d41</color>
+    <!-- Accent: signal green, with a pressed and a muted partner. -->
+    <color name="ab_accent">#ff22c55e</color>
+    <color name="ab_accent_dim">#ff14532d</color>
+    <color name="ab_accent_tint">#ff16351f</color>
+    <color name="ab_on_accent">#ff04150b</color>
+
+    <!-- Text ramp. -->
+    <color name="ab_text">#ffe8eef7</color>
+    <color name="ab_text_muted">#ffa2b2c8</color>
+    <color name="ab_dim">#ff7488a3</color>
+    <color name="ab_faint">#ff4a5a72</color>
+    <color name="ab_danger">#fff87171</color>
+    <color name="ab_warn">#ffe0b36a</color>
+
+    <!-- Listing syntax. -->
+    <color name="ab_address">#ff7da2c9</color>
+    <color name="ab_name">#ffe0b36a</color>
+    <color name="ab_mnemonic">#ff6cb6ff</color>
+    <color name="ab_register">#ffc9d6e6</color>
+    <color name="ab_number">#ff86d99b</color>
+    <color name="ab_string">#fff0937a</color>
+    <color name="ab_comment">#ff7fb07f</color>
+    <color name="ab_keyword">#ffc792ea</color>
+    <color name="ab_selection">#ff16351f</color>
+    <color name="ab_edge">#ff4f8fd0</color>
+    <color name="ab_edge_taken">#ff22c55e</color>
+    <color name="ab_edge_not_taken">#fff87171</color>
+
+    <color name="band_code">#ff2f6bb5</color>
+    <color name="band_data">#ff8a8a4d</color>
+    <color name="band_rodata">#ff75808f</color>
+    <color name="band_plt">#ffc46aa8</color>
+    <color name="band_other">#ff1f2a3d</color>
+
+    <color name="ab_scrim">#cc050a12</color>
 
 </resources>
