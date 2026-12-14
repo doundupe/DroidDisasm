@@ -38,10 +38,12 @@ public final class ElfFile {
     private final List<ElfSection> sections;
     private final List<ElfSegment> segments;
     private final List<ElfSymbol> symbols;
+    private final List<ElfRelocation> relocations;
 
     private ElfFile(byte[] data, boolean is64, boolean littleEndian, int type, int machine,
                     long flags, long entry, List<ElfSection> sections,
-                    List<ElfSegment> segments, List<ElfSymbol> symbols) {
+                    List<ElfSegment> segments, List<ElfSymbol> symbols,
+                    List<ElfRelocation> relocations) {
         this.data = data;
         this.buffer = ByteBuffer.wrap(data).order(
                 littleEndian ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN);
@@ -54,6 +56,7 @@ public final class ElfFile {
         this.sections = Collections.unmodifiableList(sections);
         this.segments = Collections.unmodifiableList(segments);
         this.symbols = Collections.unmodifiableList(symbols);
+        this.relocations = Collections.unmodifiableList(relocations);
     }
 
     private static byte[] sliceBytes(byte[] source, long offset, long length) {
@@ -310,8 +313,106 @@ public final class ElfFile {
             }
         }
 
+        List<ElfRelocation> relocations = parseRelocations(sections, buf, data, is64);
+
         return new ElfFile(data, is64, littleEndian, type, machine, elfFlags, entry,
-                sections, segments, symbols);
+                sections, segments, symbols, relocations);
+    }
+
+    /** Reads .rel/.rela and .rel.dyn/.rela.dyn entries into one ordered list. */
+    private static List<ElfRelocation> parseRelocations(List<ElfSection> sections,
+                                                         ByteBuffer buf, byte[] data,
+                                                         boolean is64) {
+        List<ElfRelocation> result = new ArrayList<>();
+        java.util.Map<Integer, String[]> symbolNames = new java.util.HashMap<>();
+
+        for (ElfSection section : sections) {
+            boolean rela = section.type == ElfSection.TYPE_RELA;
+            if (!rela && section.type != ElfSection.TYPE_REL) continue;
+            long entrySize = section.entrySize;
+            if (entrySize <= 0) {
+                entrySize = is64 ? (rela ? 24 : 16) : (rela ? 12 : 8);
+            }
+            if (section.offset < 0 || section.offset >= data.length) continue;
+            int count = (int) Math.min(Integer.MAX_VALUE, section.size / entrySize);
+            if (section.offset + (long) count * entrySize > data.length) {
+                count = (int) Math.max(0, (data.length - section.offset) / entrySize);
+            }
+
+            String[] names = symbolNames.get(section.link);
+            if (names == null) {
+                names = readSymbolNames(sections, buf, data, is64, section.link);
+                symbolNames.put(section.link, names);
+            }
+
+            String target = "";
+            if (section.info >= 0 && section.info < sections.size()) {
+                target = sections.get(section.info).name;
+            }
+
+            for (int i = 0; i < count; i++) {
+                int base = (int) (section.offset + i * entrySize);
+                long address;
+                long info;
+                long addend = 0;
+                if (is64) {
+                    address = u64(buf, base);
+                    info = u64(buf, base + 8);
+                    if (rela) addend = buf.getLong(base + 16);
+                } else {
+                    address = u32(buf, base) & 0xffffffffL;
+                    info = u32(buf, base + 4) & 0xffffffffL;
+                    if (rela) addend = buf.getInt(base + 8);
+                }
+                int symbolIndex;
+                int type;
+                if (is64) {
+                    symbolIndex = (int) (info >>> 32);
+                    type = (int) (info & 0xffffffffL);
+                } else {
+                    symbolIndex = (int) ((info >>> 8) & 0xffffff);
+                    type = (int) (info & 0xff);
+                }
+                String symbol = symbolIndex >= 0 && symbolIndex < names.length
+                        && names[symbolIndex] != null ? names[symbolIndex] : "";
+                boolean dynamic = section.name.contains("dyn");
+                result.add(new ElfRelocation(address, type, addend, symbol,
+                        target, rela, dynamic));
+            }
+        }
+        return result;
+    }
+
+    private static String[] readSymbolNames(List<ElfSection> sections, ByteBuffer buf,
+                                            byte[] data, boolean is64, int symtabIndex) {
+        if (symtabIndex < 0 || symtabIndex >= sections.size()) return new String[0];
+        ElfSection symtab = sections.get(symtabIndex);
+        if (symtab.type != ElfSection.TYPE_SYMTAB
+                && symtab.type != ElfSection.TYPE_DYNSYM) {
+            return new String[0];
+        }
+        long entrySize = symtab.entrySize > 0 ? symtab.entrySize : (is64 ? 24 : 16);
+        int count = (int) Math.min(Integer.MAX_VALUE, symtab.size / entrySize);
+        if (symtab.offset + (long) count * entrySize > data.length) {
+            count = (int) Math.max(0, (data.length - symtab.offset) / entrySize);
+        }
+        byte[] strings = new byte[0];
+        if (symtab.link >= 0 && symtab.link < sections.size()) {
+            ElfSection table = sections.get(symtab.link);
+            if (table.offset >= 0 && table.offset < data.length) {
+                int start = (int) table.offset;
+                int length = (int) Math.min(table.size, data.length - table.offset);
+                strings = new byte[length];
+                System.arraycopy(data, start, strings, 0, length);
+            }
+        }
+        String[] names = new String[count];
+        for (int i = 0; i < count; i++) {
+            int base = (int) (symtab.offset + i * entrySize);
+            int nameIndex = u32(buf, base);
+            names[i] = stringAt(strings, nameIndex);
+        }
+        return names;
     }
 
     public List<ElfSection> sections() {
@@ -324,6 +425,10 @@ public final class ElfFile {
 
     public List<ElfSymbol> symbols() {
         return symbols;
+    }
+
+    public List<ElfRelocation> relocations() {
+        return relocations;
     }
 
     public byte[] data() {

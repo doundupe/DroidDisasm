@@ -180,6 +180,7 @@
   <string name="tab_pseudo">Pseudocode</string>
   <string name="tab_search">Search</string>
   <string name="tab_segments">Segments</string>
+  <string name="tab_relocs">Relocations</string>
   <string name="tab_strings">Strings</string>
   <string name="tab_view">Disassembly</string>
   <string name="tab_xrefs">Xrefs</string>

@@ -2,6 +2,7 @@ package dev.asmbench.analysis;
 
 import dev.asmbench.elf.ElfException;
 import dev.asmbench.elf.ElfFile;
+import dev.asmbench.elf.ElfRelocation;
 import dev.asmbench.elf.ElfSection;
 import dev.asmbench.elf.ElfSymbol;
 import dev.asmbench.il2cpp.Metadata;
@@ -30,6 +31,7 @@ public final class Library {
     private final List<Function> functions;
     private final TreeMap<Long, Function> functionByStart = new TreeMap<>();
     private final List<ElfSymbol> imports;
+    private final List<ElfRelocation> relocations;
     private final List<StringItem> strings;
 
     private final Map<Long, String> userNames = new HashMap<>();
@@ -46,6 +48,7 @@ public final class Library {
         this.functions = buildFunctions();
         for (Function function : functions) functionByStart.put(function.start, function);
         this.imports = buildImports();
+        this.relocations = buildRelocations();
         this.strings = buildStrings();
     }
 
@@ -75,6 +78,10 @@ public final class Library {
 
     public List<ElfSymbol> imports() {
         return imports;
+    }
+
+    public List<ElfRelocation> relocations() {
+        return relocations;
     }
 
     public List<StringItem> strings() {
@@ -333,6 +340,12 @@ public final class Library {
             result.add(symbol);
         }
         return Collections.unmodifiableList(result);
+    }
+
+    private List<ElfRelocation> buildRelocations() {
+        List<ElfRelocation> ordered = new ArrayList<>(elf.relocations());
+        Collections.sort(ordered, (a, b) -> Long.compareUnsigned(a.address, b.address));
+        return Collections.unmodifiableList(ordered);
     }
 
     private List<StringItem> buildStrings() {

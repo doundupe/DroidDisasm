@@ -25,6 +25,7 @@ public final class Function {
     }
 
     public String displayName() {
-        return name == null || name.isEmpty() ? "sub_" + Long.toHexString(start) : name;
+        String base = name == null || name.isEmpty() ? "sub_" + Long.toHexString(start) : name;
+        return Demangler.display(base);
     }
 }

@@ -1,1 +1,1 @@
-# Default ProGuard rules. The clone ships unminified for now.
+# Default ProGuard rules. The app ships unminified for now.

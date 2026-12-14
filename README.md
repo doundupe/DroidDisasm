@@ -7,10 +7,20 @@ No root, no network permission, no desktop.
 
 ![AsmBench disassembly view](docs/screenshot.png)
 
+![Function list with demangled C++ names](docs/functions.png)
+
+![Relocation browser](docs/relocations.png)
+
 ## Features
 
 - **Disassembly** — ARM64 and ARM32 through a vendored Capstone 5.0.9 build.
-- **Functions** — symbols plus prologue scanning for stripped images.
+- **Functions** — symbols plus prologue scanning for stripped images, with
+  Itanium C++ names demangled for display.
+- **Relocations** — `.rel`/`.rela` entries with type, addend, target section,
+  and the symbol each slot points at.
+- **Byte signatures** — copy a masked pattern for the current function; bytes
+  that carry a PC-relative immediate become `??` so the pattern survives a
+  different link address.
 - **Pseudocode** — a readable reconstruction of common instruction patterns.
 - **Graph** — control-flow graph (flow) and call graph (calls), pan and zoom.
 - **Hex view** — bytes, ASCII, and direct address navigation.
@@ -24,6 +34,7 @@ No root, no network permission, no desktop.
   library and survive a cold start.
 - **Diff** — compare the open library with an older file or installed app.
 - **Export** — `.lst`, `.c`, `.cs`, `.info`, comparison text, and patched `.so`.
+- **Copy helpers** — address, listing line, byte signature, and file offset.
 - **Python console** — run scripts against the open library with a small API.
 
 The app has no `INTERNET` permission. Everything happens on the device.
@@ -109,6 +120,8 @@ app/src/main/assets/scripts/  example scripts
 - Disassembly supports ARM64 and ARM32 only.
 - Pseudocode is a heuristic reading of the instructions, not a decompiler.
 - Encrypted `global-metadata.dat` files are rejected.
+- The C++ demangler covers the Itanium grammar Android toolchains emit; names
+  outside that subset are shown exactly as stored in the symbol table.
 - IL2CPP address resolution is tested against a synthetic ELF + metadata pair
   that follows Unity's struct layout; a real Unity title is not bundled.
 - English is the only shipped language in this release. New translations can

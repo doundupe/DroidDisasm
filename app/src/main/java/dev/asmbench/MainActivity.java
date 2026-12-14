@@ -36,11 +36,14 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.tabs.TabLayout;
 
+import dev.asmbench.analysis.Demangler;
 import dev.asmbench.analysis.Function;
 import dev.asmbench.analysis.Instruction;
 import dev.asmbench.analysis.Library;
 import dev.asmbench.analysis.Pseudocode;
+import dev.asmbench.analysis.Signature;
 import dev.asmbench.analysis.StringItem;
+import dev.asmbench.elf.ElfRelocation;
 import dev.asmbench.elf.ElfSection;
 import dev.asmbench.elf.ElfSegment;
 import dev.asmbench.elf.ElfSymbol;
@@ -96,6 +99,7 @@ public final class MainActivity extends AppCompatActivity {
     private static final int TAB_INFO = 12;
     private static final int TAB_NOTES = 13;
     private static final int TAB_DIFF = 14;
+    private static final int TAB_RELOCS = 15;
 
     private static final int MAX_LIST_ROWS = 20_000;
     private static final int MAX_SEARCH_ROWS = 2_000;
@@ -110,7 +114,8 @@ public final class MainActivity extends AppCompatActivity {
             R.string.tab_hex, R.string.tab_functions, R.string.tab_strings,
             R.string.tab_names, R.string.tab_imports, R.string.tab_il2cpp,
             R.string.tab_xrefs, R.string.tab_search, R.string.tab_segments,
-            R.string.tab_info, R.string.tab_notes, R.string.tab_diff
+            R.string.tab_info, R.string.tab_notes, R.string.tab_diff,
+            R.string.tab_relocs
     };
 
     private static final String[] LANGUAGES = {"en"};
@@ -350,7 +355,7 @@ public final class MainActivity extends AppCompatActivity {
         return tab == TAB_VIEW || tab == TAB_SEARCH || tab == TAB_FUNCTIONS
                 || tab == TAB_STRINGS || tab == TAB_NAMES || tab == TAB_IMPORTS
                 || tab == TAB_IL2CPP || tab == TAB_SEGMENTS || tab == TAB_NOTES
-                || tab == TAB_DIFF;
+                || tab == TAB_DIFF || tab == TAB_RELOCS;
     }
 
     private void updateFilterHint() {
@@ -1394,6 +1399,9 @@ public final class MainActivity extends AppCompatActivity {
             case TAB_DIFF:
                 buildDiff();
                 break;
+            case TAB_RELOCS:
+                buildRelocations();
+                break;
         }
     }
 
@@ -1614,10 +1622,41 @@ public final class MainActivity extends AppCompatActivity {
                 continue;
             }
             SpannableStringBuilder text = new SpannableStringBuilder();
-            Ui.append(text, symbol.name, Ui.color(this, R.color.ab_name));
+            Ui.append(text, Demangler.display(symbol.name), Ui.color(this, R.color.ab_name));
             Ui.append(text, "\n  import  " + symbol.bindingName().toLowerCase(Locale.US),
                     Ui.color(this, R.color.ab_dim));
             built.add(new Row(text, -1));
+            if (built.size() >= MAX_LIST_ROWS) break;
+        }
+        if (built.isEmpty()) built.add(new Row(info(getString(R.string.not_found),
+                R.color.ab_dim), -1));
+        setRows(built);
+    }
+
+    private void buildRelocations() {
+        List<Row> built = new ArrayList<>();
+        String needle = filterText.toLowerCase(Locale.US);
+        for (ElfRelocation relocation : library.relocations()) {
+            String type = relocation.typeName(library.elf().machine);
+            String symbol = relocation.symbol.isEmpty()
+                    ? "" : Demangler.display(relocation.symbol);
+            String haystack = (type + " " + symbol + " " + relocation.sectionName)
+                    .toLowerCase(Locale.US);
+            if (!needle.isEmpty() && !haystack.contains(needle)) continue;
+            SpannableStringBuilder text = new SpannableStringBuilder();
+            Ui.append(text, Ui.address(relocation.address) + "  ",
+                    Ui.color(this, R.color.ab_address));
+            Ui.append(text, Ui.pad(type, 12), Ui.color(this, R.color.ab_keyword));
+            if (!symbol.isEmpty()) {
+                Ui.append(text, "  " + symbol, Ui.color(this, R.color.ab_name));
+            }
+            String detail = relocation.sectionName;
+            if (relocation.hasAddend) {
+                detail += String.format(Locale.US, "  addend %X", relocation.addend);
+            }
+            if (relocation.dynamic) detail += "  dynamic";
+            Ui.append(text, "\n  " + detail, Ui.color(this, R.color.ab_dim));
+            built.add(new Row(text, relocation.address));
             if (built.size() >= MAX_LIST_ROWS) break;
         }
         if (built.isEmpty()) built.add(new Row(info(getString(R.string.not_found),
@@ -1800,6 +1839,7 @@ public final class MainActivity extends AppCompatActivity {
                 + "Classes    : " + (library.metadata() == null
                 ? 0 : library.metadata().typeCount()) + "\n"
                 + "Imports    : " + library.imports().size() + "\n"
+                + "Relocs     : " + library.relocations().size() + "\n"
                 + "Strings    : " + library.strings().size() + "\n"
                 + "IL2CPP     : " + (library.metadata() == null
                 ? getString(R.string.info_none)
@@ -2376,7 +2416,10 @@ public final class MainActivity extends AppCompatActivity {
         labels.add(getString(R.string.ctx_xrefs));
         labels.add(getString(R.string.ctx_copy_address));
         labels.add(getString(R.string.ctx_copy_line));
+        labels.add(getString(R.string.ctx_copy_signature));
+        labels.add(getString(R.string.ctx_copy_offset));
         String[] items = labels.toArray(new String[0]);
+        final int base = patched ? 5 : 4;
         new AlertDialog.Builder(this)
                 .setTitle(Ui.address(address))
                 .setItems(items, (dialog, which) -> {
@@ -2390,15 +2433,54 @@ public final class MainActivity extends AppCompatActivity {
                         showPatchDialog(address);
                     } else if (which == 4 && patched) {
                         revertPatch(address);
-                    } else if (which == (patched ? 5 : 4)) {
+                    } else if (which == base) {
                         findXrefs();
-                    } else if (which == (patched ? 6 : 5)) {
+                    } else if (which == base + 1) {
                         copy(Ui.address(address));
-                    } else {
+                    } else if (which == base + 2) {
                         copyLine();
+                    } else if (which == base + 3) {
+                        copySignature();
+                    } else if (which == base + 4) {
+                        copyFileOffset();
                     }
                 })
                 .show();
+    }
+
+    private void copySignature() {
+        Function function = currentFunction();
+        if (function == null && cursorAddress >= 0) {
+            function = library.functionStartingAt(cursorAddress);
+        }
+        if (function == null) {
+            appendOutput(getString(R.string.no_function));
+            return;
+        }
+        String pattern = Signature.of(library, function, 64);
+        if (pattern.isEmpty()) {
+            appendOutput(getString(R.string.not_found));
+            return;
+        }
+        copy(pattern);
+    }
+
+    private void copyFileOffset() {
+        long address = cursorAddress;
+        if (address < 0) {
+            Function function = currentFunction();
+            if (function != null) address = function.start;
+        }
+        if (address < 0) {
+            appendOutput(getString(R.string.no_function));
+            return;
+        }
+        long offset = library.elf().virtualToFile(address);
+        if (offset < 0) {
+            appendOutput(getString(R.string.not_found));
+            return;
+        }
+        copy(String.format(Locale.US, "0x%X", offset));
     }
 
     private void renameCurrent() {
