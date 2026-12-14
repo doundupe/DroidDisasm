@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.AsmBench" parent="@style/Theme.MaterialComponents.NoActionBar">
+        <item name="android:textColorPrimary">@color/ab_text</item>
+        <item name="android:windowBackground">@color/ab_background</item>
+        <item name="android:textColorHint">@color/ab_dim</item>
+        <item name="android:statusBarColor">@color/ab_background</item>
+        <item name="android:navigationBarColor">@color/ab_background</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="colorPrimary">@color/ab_accent</item>
+        <item name="colorPrimaryVariant">@color/ab_panel</item>
+        <item name="colorSecondary">@color/ab_accent</item>
+    </style>
+
+    <style name="DevInput">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ab_text</item>
+        <item name="android:background">@color/ab_panel</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:inputType">textNoSuggestions|textVisiblePassword</item>
+        <item name="android:imeOptions">actionDone|flagNoExtractUi</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:autofillHints" />
+    </style>
+
+    <style name="HomeButton">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/ab_text</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">@color/ab_panel</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:paddingStart">14dp</item>
+    </style>
+
+    <style name="MenuButton">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ab_text</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:paddingStart">11dp</item>
+        <item name="android:paddingEnd">11dp</item>
+    </style>
+
+    <style name="PanelTitle">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/ab_text</item>
+        <item name="android:background">@color/ab_header</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+    </style>
+
+</resources>

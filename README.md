@@ -1,0 +1,124 @@
+# AsmBench
+
+AsmBench is an offline, on-device workbench for Android native libraries. It
+disassembles ARM64 and ARM32 code, builds function graphs, reads IL2CPP
+metadata, applies byte patches, and compares two builds of the same library.
+No root, no network permission, no desktop.
+
+![AsmBench disassembly view](docs/screenshot.png)
+
+## Features
+
+- **Disassembly** — ARM64 and ARM32 through a vendored Capstone 5.0.9 build.
+- **Functions** — symbols plus prologue scanning for stripped images.
+- **Pseudocode** — a readable reconstruction of common instruction patterns.
+- **Graph** — control-flow graph (flow) and call graph (calls), pan and zoom.
+- **Hex view** — bytes, ASCII, and direct address navigation.
+- **Strings and imports** — scan, filter, and follow references.
+- **Xrefs** — who calls a function and what it calls.
+- **Search** — names, code text, strings, and byte patterns with `??` wildcards.
+- **IL2CPP** — classes, field offsets, method addresses, and a C# listing.
+- **Patching** — NOP, branch invert/always, return true/false/int/float, raw
+  bytes, undo, and export of the patched `.so`.
+- **Notes** — bookmarks, comments, renamed functions, and patches persist per
+  library and survive a cold start.
+- **Diff** — compare the open library with an older file or installed app.
+- **Export** — `.lst`, `.c`, `.cs`, `.info`, comparison text, and patched `.so`.
+- **Python console** — run scripts against the open library with a small API.
+
+The app has no `INTERNET` permission. Everything happens on the device.
+
+## Requirements
+
+- JDK 17 or newer
+- Android SDK 37 (compile/target), minSdk 26
+- Android NDK `29.0.14206865`
+- CMake `3.22.1`
+- Python 3.10 on `PATH` for Chaquopy's host-side build step
+
+## Build
+
+```bash
+./gradlew assembleDebug
+```
+
+The debug APK lands in `app/build/outputs/apk/debug/app-debug.apk`.
+
+If your Python 3.10 is not named `python`/`python3` on `PATH`, point the build
+at it:
+
+```bash
+./gradlew assembleDebug -PbuildPython=/absolute/path/to/python3.10
+```
+
+### Release build
+
+Copy `keystore.properties.example` to `keystore.properties`, fill in your own
+keystore values, then:
+
+```bash
+./gradlew assembleRelease
+```
+
+The signed APK lands in `app/build/outputs/apk/release/app-release.apk`.
+`keystore.properties` and `release/*.jks` are gitignored. Back up your keystore
+and passwords: Android will not install an update signed with a different key.
+
+## Python API
+
+Open a library, then open **Python** from the menu or the start page.
+
+```python
+import asmbench
+
+print(asmbench.name(), asmbench.arch())
+print("functions:", len(asmbench.functions()))
+
+for f in asmbench.functions()[:10]:
+    print("%08X  %6d  %s" % (f.address, f.size, f.name))
+
+asmbench.help()
+```
+
+The API covers library metadata, functions, strings, disassembly, pseudocode,
+xrefs, byte search, reading and patching bytes, renaming, comments,
+bookmarks, and undo. Scripts are local files; the editor can open and save
+`.py` files through the system file picker.
+
+## Project layout
+
+```
+app/src/main/java/dev/asmbench/
+  analysis/   ELF-backed library model, disassembly, pseudocode, patches
+  core/       JNI bridge to Capstone
+  elf/        ELF32/ELF64 parser
+  il2cpp/     metadata and registration tables
+  script/     Java surface for the Python module
+  ui/         listing adapter, graph view, navigation band, theme helpers
+app/src/main/cpp/
+  capstone/   vendored Capstone 5.0.9
+  asmbench_jni.c
+app/src/main/python/
+  asmbench.py scripting API
+  asmrun.py   script runner with stop support
+app/src/main/assets/scripts/  example scripts
+```
+
+## Limitations
+
+- Disassembly supports ARM64 and ARM32 only.
+- Pseudocode is a heuristic reading of the instructions, not a decompiler.
+- Encrypted `global-metadata.dat` files are rejected.
+- IL2CPP address resolution is tested against a synthetic ELF + metadata pair
+  that follows Unity's struct layout; a real Unity title is not bundled.
+- English is the only shipped language in this release. New translations can
+  be added under `app/src/main/res/values-xx/strings.xml` and registered in
+  `MainActivity` (`LANGUAGES` and `LANGUAGE_NAMES`).
+
+## License
+
+MIT for the project's original code and resources; see `LICENSE`.
+Third-party components and their licenses are listed in `NOTICE`.
+
+AsmBench is an independent project and is not affiliated with, endorsed by, or
+sponsored by any commercial disassembler vendor.

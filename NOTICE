@@ -1,0 +1,22 @@
+AsmBench
+Copyright (c) 2026 AsmBench contributors
+
+Third-party components
+----------------------
+Capstone 5.0.9 — BSD-3-Clause. Vendored decoder source and license:
+app/src/main/cpp/capstone/LICENSE.TXT.
+
+Chaquopy — MIT License. Python runtime and Gradle plugin.
+
+AndroidX, Material Components for Android — Apache License 2.0.
+
+Trademarks
+----------
+Android is a trademark of Google LLC. Other product and company names are
+trademarks or registered trademarks of their respective owners and are used
+only for identification.
+
+Independence
+------------
+AsmBench is an independent project. It is not affiliated with, endorsed by,
+or sponsored by any commercial disassembler vendor.

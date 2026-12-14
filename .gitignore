@@ -1,0 +1,30 @@
+# Gradle and build output
+.gradle/
+build/
+*/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.hprof
+
+# Signing material — never commit these
+keystore.properties
+release/*.jks
+release/*.keystore
+
+# Local test artifacts (repository root only, so docs/ images stay tracked)
+/sample_arm64.so
+/screenshot*.png
+/shot_*.png
+/ui*.xml
+/build*.log
+/dist/
+
+# OS noise
+.DS_Store
+Thumbs.db

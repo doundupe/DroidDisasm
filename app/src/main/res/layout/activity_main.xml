@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ab_background">
+
+    <LinearLayout
+        android:id="@+id/workspace"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:background="@color/ab_panel"
+            android:fillViewport="true"
+            android:scrollbars="horizontal">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/menu_back"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_back" />
+
+                <TextView
+                    android:id="@+id/menu_open"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_open" />
+
+                <TextView
+                    android:id="@+id/menu_apps"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_apps" />
+
+                <TextView
+                    android:id="@+id/menu_jump"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_jump" />
+
+                <TextView
+                    android:id="@+id/menu_edit"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_edit" />
+
+                <TextView
+                    android:id="@+id/menu_xrefs"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_xrefs" />
+
+                <TextView
+                    android:id="@+id/menu_graph"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_graph" />
+
+                <TextView
+                    android:id="@+id/menu_pseudo"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_pseudo" />
+
+                <TextView
+                    android:id="@+id/menu_python"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_python" />
+
+                <TextView
+                    android:id="@+id/menu_search"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_search" />
+
+                <TextView
+                    android:id="@+id/menu_export"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_export" />
+
+                <TextView
+                    android:id="@+id/menu_help"
+                    style="@style/MenuButton"
+                    android:text="@string/menu_help" />
+
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <dev.asmbench.ui.NavBandView
+            android:id="@+id/band"
+            android:layout_width="match_parent"
+            android:layout_height="18dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/side"
+                android:layout_width="230dp"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/PanelTitle"
+                    android:text="@string/functions_window" />
+
+                <EditText
+                    android:id="@+id/side_filter"
+                    style="@style/DevInput"
+                    android:layout_width="match_parent"
+                    android:hint="@string/filter_hint" />
+
+                <ListView
+                    android:id="@+id/side_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:divider="@null"
+                    android:fastScrollEnabled="true" />
+
+            </LinearLayout>
+
+            <View
+                android:id="@+id/side_divider"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/ab_border"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <com.google.android.material.tabs.TabLayout
+                    android:id="@+id/tabs"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:background="@color/ab_header"
+                    app:tabIndicatorColor="@color/ab_accent"
+                    app:tabMinWidth="48dp"
+                    app:tabMode="scrollable"
+                    app:tabPaddingEnd="10dp"
+                    app:tabPaddingStart="10dp"
+                    app:tabSelectedTextColor="@color/ab_accent"
+                    app:tabTextColor="@color/ab_dim" />
+
+                <LinearLayout
+                    android:id="@+id/tool_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/filter_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:background="@color/ab_panel"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/filter"
+                            style="@style/DevInput"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:hint="@string/filter_hint" />
+
+                        <LinearLayout
+                            android:id="@+id/filter_buttons"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal" />
+
+                    </LinearLayout>
+
+                    <HorizontalScrollView
+                        android:id="@+id/chip_scroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="30dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/chips"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal" />
+
+                    </HorizontalScrollView>
+
+                </LinearLayout>
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1">
+
+                    <ListView
+                        android:id="@+id/list"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:divider="@null" />
+
+                    <dev.asmbench.ui.GraphView
+                        android:id="@+id/graph"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:visibility="gone" />
+
+                </FrameLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/output_title"
+            style="@style/PanelTitle"
+            android:text="@string/output_window" />
+
+        <ScrollView
+            android:id="@+id/output_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@color/ab_panel">
+
+            <TextView
+                android:id="@+id/output"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:textColor="@color/ab_dim"
+                android:textSize="10sp" />
+        </ScrollView>
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/ab_panel"
+            android:ellipsize="middle"
+            android:fontFamily="monospace"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:singleLine="true"
+            android:textColor="@color/ab_address"
+            android:textSize="10sp" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/home"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ab_background"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="@string/app_name"
+            android:textColor="@color/ab_accent"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="@string/tagline"
+            android:textColor="@color/ab_dim"
+            android:textSize="12sp" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/home_return"
+                    style="@style/HomeButton"
+                    android:text="@string/home_return" />
+
+                <TextView
+                    android:id="@+id/home_apps"
+                    style="@style/HomeButton"
+                    android:text="@string/home_apps" />
+
+                <TextView
+                    android:id="@+id/home_file"
+                    style="@style/HomeButton"
+                    android:text="@string/home_file" />
+
+                <TextView
+                    android:id="@+id/home_metadata"
+                    style="@style/HomeButton"
+                    android:text="@string/home_metadata"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/home_python"
+                    style="@style/HomeButton"
+                    android:text="@string/home_python"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/home_language"
+                    style="@style/HomeButton" />
+
+                <LinearLayout
+                    android:id="@+id/languages"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="24dp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/PanelTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/home_history" />
+
+                    <TextView
+                        android:id="@+id/home_clear"
+                        style="@style/PanelTitle"
+                        android:layout_width="wrap_content"
+                        android:text="@string/home_clear"
+                        android:textColor="@color/ab_accent" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/history"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/home_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:paddingStart="8dp"
+                    android:paddingTop="8dp"
+                    android:text="@string/home_empty"
+                    android:textColor="@color/ab_dim"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+        </ScrollView>
+
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
+    <include layout="@layout/panel_script"/>
+
+</FrameLayout>

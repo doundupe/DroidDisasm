@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="black">#ff000000</color>
+
+    <color name="ab_background">#ff1b1d1e</color>
+    <color name="ab_panel">#ff2b2d30</color>
+    <color name="ab_header">#ff37393d</color>
+    <color name="ab_border">#ff4a4d52</color>
+    <color name="ab_accent">#ff4fc3f7</color>
+    <color name="ab_text">#ffd6d8da</color>
+    <color name="ab_dim">#ff7d8288</color>
+    <color name="ab_address">#ff8c9bab</color>
+    <color name="ab_name">#ffe5c07b</color>
+    <color name="ab_mnemonic">#ff61afef</color>
+    <color name="ab_register">#ffc9d1d9</color>
+    <color name="ab_number">#ff98d1a0</color>
+    <color name="ab_string">#ffe08e79</color>
+    <color name="ab_comment">#ff6fa86f</color>
+    <color name="ab_keyword">#ffc678dd</color>
+    <color name="ab_selection">#ff27405c</color>
+    <color name="ab_edge">#ff4f9de0</color>
+    <color name="ab_edge_taken">#ff4cc35e</color>
+    <color name="ab_edge_not_taken">#ffe0574f</color>
+
+    <color name="band_code">#ff3f7fd0</color>
+    <color name="band_data">#ff9a9a55</color>
+    <color name="band_rodata">#ff8a8f96</color>
+    <color name="band_plt">#ffd878b8</color>
+    <color name="band_other">#ff3a3d41</color>
+
+</resources>
