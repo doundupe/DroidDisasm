@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Release APKs land here before the package installer reads them. -->
+    <external-files-path name="downloads" path="Download/" />
+    <files-path name="internal" path="." />
+</paths>

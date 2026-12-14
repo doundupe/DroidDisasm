@@ -1,15 +1,17 @@
 # AsmBench
 
-AsmBench is an offline, on-device workbench for Android native libraries. It
+AsmBench is an on-device workbench for Android native libraries. It
 disassembles ARM64 and ARM32 code, builds function graphs, reads IL2CPP
 metadata, applies byte patches, and compares two builds of the same library.
-No root, no network permission, no desktop.
+No root, no desktop, no account.
 
 ![AsmBench disassembly view](docs/screenshot.png)
 
 ![Function list with demangled C++ names](docs/functions.png)
 
 ![Relocation browser](docs/relocations.png)
+
+![Update dialog with release notes](docs/update.png)
 
 ## Features
 
@@ -35,9 +37,15 @@ No root, no network permission, no desktop.
 - **Diff** — compare the open library with an older file or installed app.
 - **Export** — `.lst`, `.c`, `.cs`, `.info`, comparison text, and patched `.so`.
 - **Copy helpers** — address, listing line, byte signature, and file offset.
+- **Updates** — the start screen offers a newer published release with its
+  notes, downloads the APK, and hands it to the system installer. Checks run at
+  most every six hours and can be turned off.
 - **Python console** — run scripts against the open library with a small API.
 
-The app has no `INTERNET` permission. Everything happens on the device.
+The app asks for `INTERNET` for one thing only: reading the public release feed
+to offer a newer version. That request sends nothing about the library or the
+device. Everything else happens locally, and automatic checks can be switched
+off from the start screen.
 
 ## Requirements
 

@@ -108,6 +108,9 @@ public final class MainActivity extends AppCompatActivity {
     private static final String PREFS = "asmbench";
     private static final String KEY_HISTORY = "history";
     private static final String KEY_NOTES = "notes:";
+    private static final String KEY_UPDATE_CHECK = "update_check";
+    private static final String KEY_UPDATE_STAMP = "update_stamp";
+    private static final long UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000L;
 
     private static final int[] TAB_TITLES = {
             R.string.tab_view, R.string.tab_pseudo, R.string.tab_graph,
@@ -149,6 +152,11 @@ public final class MainActivity extends AppCompatActivity {
     private int diffRemoved;
     private int diffMoved;
     private int diffSame;
+
+    private dev.asmbench.update.UpdateChecker updateChecker;
+    private dev.asmbench.update.ApkFetcher apkFetcher;
+    private android.net.Uri pendingApkUri;
+    private String pendingApkVersion = "";
 
     private static final class DiffItem {
         final int kind;
@@ -274,6 +282,33 @@ public final class MainActivity extends AppCompatActivity {
         appendOutput("AsmBench ready.");
         showHome(true);
         handleIntent(getIntent());
+        autoCheckForUpdates();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pendingApkUri != null
+                && dev.asmbench.update.Installer.canInstall(this)) {
+            android.net.Uri apk = pendingApkUri;
+            pendingApkUri = null;
+            if (!dev.asmbench.update.Installer.open(this, apk)) {
+                toast(getString(R.string.update_no_installer));
+            }
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (updateChecker != null) {
+            updateChecker.cancel();
+            updateChecker = null;
+        }
+        if (apkFetcher != null) {
+            apkFetcher.cancel();
+            apkFetcher = null;
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -541,10 +576,159 @@ public final class MainActivity extends AppCompatActivity {
         findViewById(R.id.home_metadata).setOnClickListener(v -> pickMetadata());
         findViewById(R.id.home_python).setOnClickListener(v -> scriptPanel.open());
         homeLanguage.setOnClickListener(v -> toggleLanguages());
+        findViewById(R.id.home_updates).setOnClickListener(v -> toggleUpdateCheck());
+        findViewById(R.id.home_check).setOnClickListener(v -> checkForUpdates(true));
         findViewById(R.id.home_clear).setOnClickListener(v -> clearHistory());
         homeEmpty.setOnClickListener(null);
         buildLanguages();
         buildHistory();
+        refreshUpdateRow();
+    }
+
+    private void refreshUpdateRow() {
+        TextView row = findViewById(R.id.home_updates);
+        row.setText(getString(R.string.home_updates,
+                getString(updateCheckEnabled() ? R.string.update_on : R.string.update_off)));
+    }
+
+    private boolean updateCheckEnabled() {
+        return getSharedPreferences(PREFS, MODE_PRIVATE)
+                .getBoolean(KEY_UPDATE_CHECK, true);
+    }
+
+    private void toggleUpdateCheck() {
+        boolean next = !updateCheckEnabled();
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putBoolean(KEY_UPDATE_CHECK, next).apply();
+        refreshUpdateRow();
+        if (next) checkForUpdates(false);
+    }
+
+    // -------------------------------------------------------------- updates
+
+    private void checkForUpdates(boolean manual) {
+        if (updateChecker != null) {
+            if (manual) toast(getString(R.string.update_checking));
+            return;
+        }
+        if (manual) toast(getString(R.string.update_checking));
+        updateChecker = new dev.asmbench.update.UpdateChecker(BuildConfig.VERSION_NAME,
+                (release, error) -> {
+                    updateChecker = null;
+                    if (isFinishing() || isDestroyed()) return;
+                    if (release == null) {
+                        if (manual) toast(getString(R.string.update_failed,
+                                error == null ? "" : error));
+                        return;
+                    }
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                            .putLong(KEY_UPDATE_STAMP, System.currentTimeMillis()).apply();
+                    if (!release.isNewerThan(BuildConfig.VERSION_NAME)) {
+                        if (manual) toast(getString(R.string.update_latest,
+                                BuildConfig.VERSION_NAME));
+                        return;
+                    }
+                    showUpdateDialog(release);
+                });
+        updateChecker.start();
+    }
+
+    private void autoCheckForUpdates() {
+        if (!updateCheckEnabled()) return;
+        long last = getSharedPreferences(PREFS, MODE_PRIVATE).getLong(KEY_UPDATE_STAMP, 0);
+        if (System.currentTimeMillis() - last < UPDATE_INTERVAL_MS) return;
+        checkForUpdates(false);
+    }
+
+    private void showUpdateDialog(dev.asmbench.update.ReleaseInfo release) {
+        String notes = dev.asmbench.update.ReleaseNotes.plain(release.notes);
+        if (notes.length() > 4000) notes = notes.substring(0, 4000) + "…";
+        if (notes.isEmpty()) notes = getString(R.string.update_no_notes);
+
+        TextView body = new TextView(this);
+        body.setText(notes);
+        body.setTextSize(13f);
+        body.setTypeface(android.graphics.Typeface.MONOSPACE);
+        body.setTextColor(getColor(R.color.ab_text));
+        int pad = Math.round(18 * getResources().getDisplayMetrics().density);
+        body.setPadding(pad, pad / 2, pad, pad / 2);
+        ScrollView scroller = new ScrollView(this);
+        scroller.addView(body);
+        int maxHeight = Math.round(200 * getResources().getDisplayMetrics().density);
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame.addView(scroller, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, maxHeight));
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.update_title, release.version()))
+                .setView(frame)
+                .setNegativeButton(R.string.update_later, null);
+        if (release.hasApk()) {
+            builder.setPositiveButton(R.string.update_install,
+                    (dialog, which) -> downloadRelease(release));
+            builder.setNeutralButton(R.string.update_page,
+                    (dialog, which) -> openReleasePage(release));
+        } else {
+            builder.setPositiveButton(R.string.update_page,
+                    (dialog, which) -> openReleasePage(release));
+        }
+        builder.show();
+    }
+
+    private void openReleasePage(dev.asmbench.update.ReleaseInfo release) {
+        if (release.pageUrl.isEmpty()) {
+            toast(getString(R.string.update_no_page));
+            return;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(release.pageUrl)));
+        } catch (RuntimeException error) {
+            toast(getString(R.string.update_no_page));
+        }
+    }
+
+    private void downloadRelease(dev.asmbench.update.ReleaseInfo release) {
+        toast(getString(R.string.update_downloading, release.version()));
+        final String version = release.version();
+        apkFetcher = new dev.asmbench.update.ApkFetcher(this, (apk, error) -> {
+            apkFetcher = null;
+            if (isFinishing() || isDestroyed()) return;
+            if (apk == null) {
+                toast(getString(R.string.update_download_failed,
+                        error == null ? "" : error));
+                return;
+            }
+            offerInstall(apk, version);
+        });
+        apkFetcher.enqueue(release);
+    }
+
+    private void offerInstall(java.io.File apk, String version) {
+        try {
+            pendingApkUri = dev.asmbench.update.Installer.uriFor(this, apk);
+            pendingApkVersion = version;
+        } catch (RuntimeException error) {
+            toast(getString(R.string.update_no_installer));
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.update_title, version))
+                .setMessage(getString(R.string.update_ready, version))
+                .setPositiveButton(R.string.update_install_now, (dialog, which) -> installPending())
+                .setNegativeButton(R.string.update_later, null)
+                .show();
+    }
+
+    private void installPending() {
+        if (pendingApkUri == null) return;
+        if (!dev.asmbench.update.Installer.canInstall(this)) {
+            toast(getString(R.string.update_permission));
+            dev.asmbench.update.Installer.requestPermission(this);
+            return;
+        }
+        if (!dev.asmbench.update.Installer.open(this, pendingApkUri)) {
+            toast(getString(R.string.update_no_installer));
+        }
     }
 
     private void showHome(boolean visible) {
@@ -2914,8 +3098,11 @@ public final class MainActivity extends AppCompatActivity {
         return input;
     }
 
-    private void copy(String text) {
-        ClipboardManager clipboard =
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    private void copy(String text) {        ClipboardManager clipboard =
                 (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         clipboard.setPrimaryClip(ClipData.newPlainText("asmbench", text));
         Toast.makeText(this, getString(R.string.copied, text), Toast.LENGTH_SHORT).show();
