@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DroidDisasm — Offline Android Native Library Disassembler, ELF &amp; IL2CPP Workbench</title>
+  <meta name="description" content="DroidDisasm is an offline, no-root Android disassembler and ELF32/ELF64 workbench for ARM64 and ARM32 native libraries. Features Capstone 5.0.9 disassembly, control-flow graphs, IL2CPP metadata exploration, binary patching, APK rebuild with v2 signing, and Python scripting.">
+  <meta name="keywords" content="DroidDisasm, Android disassembler, ARM64 disassembler, ARM32 disassembler, ELF parser, IL2CPP explorer, APK patcher, APK rebuild, Capstone Android, reverse engineering Android, no root, mobile binary analysis, Python scripting">
+  <meta name="author" content="mdtawhidislamtg">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#0a101c">
+  <link rel="canonical" href="https://mdtawhidislamtg.github.io/DroidDisasm/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DroidDisasm">
+  <meta property="og:title" content="DroidDisasm — Offline Android Native Library Disassembler &amp; IL2CPP Workbench">
+  <meta property="og:description" content="Disassemble ARM64/ARM32 .so libraries, explore Unity IL2CPP metadata, inspect CFGs, patch bytes, rebuild v2-signed APKs, and run Python scripts — all on Android without root.">
+  <meta property="og:url" content="https://mdtawhidislamtg.github.io/DroidDisasm/">
+  <meta property="og:image" content="https://mdtawhidislamtg.github.io/DroidDisasm/screenshot.png">
+  <meta property="og:image:alt" content="DroidDisasm ARM64 disassembly view on Android">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DroidDisasm — Offline Android Native Library Disassembler">
+  <meta name="twitter:description" content="On-device ARM64/ARM32 disassembly, ELF32/ELF64 analysis, IL2CPP explorer, binary patching, APK rebuild, and Python scripting with no root.">
+  <meta name="twitter:image" content="https://mdtawhidislamtg.github.io/DroidDisasm/screenshot.png">
+
+  <!-- Structured Data: SoftwareApplication + FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "DroidDisasm",
+        "alternateName": "DroidDisasm Workbench",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Android 8.0+",
+        "softwareVersion": "1.0.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://mdtawhidislamtg.github.io/DroidDisasm/",
+        "downloadUrl": "https://github.com/mdtawhidislamtg/DroidDisasm/releases/latest",
+        "codeRepository": "https://github.com/mdtawhidislamtg/DroidDisasm",
+        "description": "On-device workbench for Android native libraries (.so / ELF32 & ELF64). Disassembles ARM64 and ARM32 code via Capstone 5.0.9, builds control-flow and call graphs, reads Unity IL2CPP metadata, applies byte patches, rebuilds and v2-signs APKs, and runs embedded Python scripts without root.",
+        "screenshot": [
+          "https://mdtawhidislamtg.github.io/DroidDisasm/home.png",
+          "https://mdtawhidislamtg.github.io/DroidDisasm/screenshot.png",
+          "https://mdtawhidislamtg.github.io/DroidDisasm/functions.png",
+          "https://mdtawhidislamtg.github.io/DroidDisasm/relocations.png",
+          "https://mdtawhidislamtg.github.io/DroidDisasm/hook.png",
+          "https://mdtawhidislamtg.github.io/DroidDisasm/hex.png"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does DroidDisasm require root access or a desktop PC?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. DroidDisasm runs completely offline on Android 8.0+ without root, ADB, or a desktop computer. It analyzes ELF files and installed APKs directly on your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which architectures and binary formats does DroidDisasm support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DroidDisasm supports ELF32 and ELF64 native libraries (.so) and APK archives targeting ARM64 (AArch64) and ARM32 (ARM/Thumb) using a vendored Capstone 5.0.9 engine, plus Unity IL2CPP global-metadata.dat inspection."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does DroidDisasm rebuild and sign patched APKs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When exporting a rebuilt APK with a patched native library, DroidDisasm preserves compressed untouched entries, page-aligns native libraries and resources.arsc, strips stale signature files, and applies APK Signature Scheme v2 using an on-device key."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I automate analysis and patching with Python?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. DroidDisasm includes an embedded Python console via Chaquopy with the droiddisasm module (import droiddisasm as dd) for querying functions, strings, xrefs, disassembly, pseudocode, byte patterns, and applying or undoing patches."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0a101c;
+      --surface: #111b2c;
+      --panel: #16213a;
+      --header: #1a2740;
+      --border: #26344b;
+      --border-strong: #3a4c6b;
+      --accent: #22c55e;
+      --accent-dim: #14532d;
+      --accent-tint: #16351f;
+      --on-accent: #04150b;
+      --text: #e8eef7;
+      --muted: #a2b2c8;
+      --dim: #7488a3;
+      --addr: #7da2c9;
+      --name: #e0b36a;
+      --mnemonic: #6cb6ff;
+      --number: #86d99b;
+      --str: #f0937a;
+      --comment: #7fb07f;
+      --kw: #c792ea;
+      --radius: 12px;
+      --maxw: 1140px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 16, 28, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .btn-primary:hover { background: #2dd46b; }
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-sm { padding: 7px 14px; font-size: 0.86rem; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at 75% 15%, rgba(34, 197, 94, 0.08), transparent 45%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-dim);
+      color: var(--number);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p.lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin-bottom: 24px;
+      max-width: 58ch;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      color: var(--dim);
+      font-size: 0.86rem;
+    }
+    .hero-meta strong { color: var(--muted); }
+
+    /* Terminal / Disasm Preview Card */
+    .code-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .code-card-head {
+      background: var(--header);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+    .dot.green { background: var(--accent); }
+    .code-card pre {
+      padding: 18px;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+    .c-addr { color: var(--addr); }
+    .c-name { color: var(--name); font-weight: 600; }
+    .c-mnem { color: var(--mnemonic); }
+    .c-num  { color: var(--number); }
+    .c-cmt  { color: var(--comment); }
+    .c-str  { color: var(--str); }
+    .c-kw   { color: var(--kw); }
+
+    /* Sections */
+    section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+    .sec-head { margin-bottom: 36px; max-width: 68ch; }
+    .sec-head h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .sec-head p { color: var(--muted); }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .card h3 { font-size: 1.06rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.93rem; }
+
+    /* Screenshots */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-tint);
+      color: var(--number);
+      border-color: var(--accent);
+    }
+    .shot-stage {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .shot-stage img {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto;
+    }
+    .shot-info h3 { font-size: 1.25rem; margin-bottom: 10px; }
+    .shot-info p { color: var(--muted); margin-bottom: 14px; }
+    .shot-thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .shot-thumbs img {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      opacity: 0.75;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .shot-thumbs img:hover, .shot-thumbs img.active {
+      opacity: 1;
+      border-color: var(--accent);
+    }
+
+    /* Two column split */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .api-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .api-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .api-item code { color: var(--mnemonic); display: block; margin-bottom: 2px; }
+    .api-item span { color: var(--dim); font-size: 0.8rem; }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .faq-item h3 { font-size: 1.02rem; margin-bottom: 8px; color: var(--text); }
+    .faq-item p { font-size: 0.92rem; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      padding: 36px 0;
+      color: var(--dim);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a { color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .hero-grid, .split, .shot-stage, .faq-grid { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .grid-3, .api-list { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="DroidDisasm Home">
+        <svg width="30" height="30" viewBox="0 0 108 108" aria-hidden="true">
+          <rect width="108" height="108" rx="22" fill="#111b2c" stroke="#26344b" stroke-width="4"/>
+          <path d="M39,30 H50 A24,24 0 0 1 50,78 H39 Z" fill="none" stroke="#e8eef7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M50,54 H59" fill="none" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
+          <path d="M44,84 H64" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="54" cy="24" r="4" fill="#22c55e"/>
+        </svg>
+        <span>DroidDisasm</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#python-api">Python API</a>
+        <a href="#build">Build</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="https://github.com/mdtawhidislamtg/DroidDisasm/releases/latest">Release v1.0.0</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">Android 8.0+ &bull; Offline &bull; No Root &bull; MIT License</div>
+          <h1>On-Device <span>ARM64 &amp; ARM32</span> Disassembler for Android</h1>
+          <p class="lead">
+            <strong>DroidDisasm</strong> is a self-contained reverse-engineering workbench for Android native libraries
+            (<code>.so</code> / ELF32 &amp; ELF64) and APKs. Inspect disassembly, control-flow graphs, and Unity IL2CPP
+            metadata, patch instructions, rebuild v2-signed APKs, and automate workflows with embedded Python.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/mdtawhidislamtg/DroidDisasm/releases/latest">View Latest Release</a>
+            <a class="btn btn-secondary" href="https://github.com/mdtawhidislamtg/DroidDisasm">Source on GitHub</a>
+          </div>
+          <div class="hero-meta">
+            <span><strong>Engine:</strong> Capstone 5.0.9</span>
+            <span><strong>Formats:</strong> ELF32, ELF64, APK, IL2CPP</span>
+            <span><strong>Scripting:</strong> Python (Chaquopy)</span>
+          </div>
+        </div>
+
+        <div class="code-card" aria-label="ARM64 Disassembly Preview">
+          <div class="code-card-head">
+            <div class="dots"><span class="dot green"></span><span class="dot"></span><span class="dot"></span></div>
+            <span>libgame.so &bull; ARM64</span>
+          </div>
+          <pre><code><span class="c-name">PlayerController::CheckLicense()</span>
+<span class="c-addr">001842A0</span>  <span class="c-mnem">stp</span>      x29, x30, [sp, <span class="c-num">#-0x10</span>]!
+<span class="c-addr">001842A4</span>  <span class="c-mnem">mov</span>      x29, sp
+<span class="c-addr">001842A8</span>  <span class="c-mnem">bl</span>       <span class="c-name">VerifySignature</span>        <span class="c-cmt">; xref -> 0x183f10</span>
+<span class="c-addr">001842AC</span>  <span class="c-mnem">cbz</span>      w0, <span class="c-addr">0x1842c0</span>         <span class="c-cmt">; [patched: nop / ret_true]</span>
+<span class="c-addr">001842B0</span>  <span class="c-mnem">mov</span>      w0, <span class="c-num">#1</span>
+<span class="c-addr">001842B4</span>  <span class="c-mnem">ldp</span>      x29, x30, [sp], <span class="c-num">#0x10</span>
+<span class="c-addr">001842B8</span>  <span class="c-mnem">ret</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Built for Deep Native Binary Analysis on Mobile</h2>
+          <p>Every stage of Android <code>.so</code> inspection, patching, and verification runs locally on your device.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-tag">Disassembly</div>
+            <h3>ARM64 &amp; ARM32 (Capstone 5.0.9)</h3>
+            <p>Decodes AArch64 and ARM/Thumb instructions natively via a vendored Capstone 5.0.9 C/JNI bridge with syntax-highlighted operands and navigation bands.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">ELF &amp; Symbols</div>
+            <h3>Functions, Relocations &amp; Demangling</h3>
+            <p>Parses ELF32/ELF64 sections, segments, and <code>.rel</code>/<code>.rela</code> relocations; recovers stripped functions via prologue scanning and demangles Itanium C++ names.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Visualization</div>
+            <h3>CFG, Call Graphs &amp; Pseudocode</h3>
+            <p>Interactive pan-and-zoom control-flow and call graphs with taken/not-taken edge colors, plus heuristic pseudocode reconstruction for common patterns.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Unity IL2CPP</div>
+            <h3>Metadata Explorer &amp; C++ Hooks</h3>
+            <p>Attach <code>global-metadata.dat</code> to inspect classes, field offsets, and method addresses, filter by assembly, dump C# listings, and generate C++ hook skeletons.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Binary Patching</div>
+            <h3>One-Tap Patches &amp; Hex Window</h3>
+            <p>Apply NOP, branch invert/always, return <code>true</code>/<code>false</code>/<code>int</code>/<code>float</code>, or raw byte patches with undo and a 16–512 byte hex diff window.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Export &amp; Repack</div>
+            <h3>APK Rebuild &amp; v2 Re-Signing</h3>
+            <p>Export patched <code>.so</code> files, GameGuardian <code>.lua</code> scripts, or a rebuilt, page-aligned APK signed with APK Signature Scheme v2 using an on-device key.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Search &amp; Xrefs</div>
+            <h3>Wildcard Signatures &amp; Xrefs</h3>
+            <p>Search names, code text, strings, imports, and <code>??</code> wildcard byte patterns. Generate masked function signatures that survive link-address changes.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Comparison</div>
+            <h3>Library &amp; APK Diff</h3>
+            <p>Compare the currently open library against an older <code>.so</code> file or another installed app to spot added, removed, or modified functions.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Persistence</div>
+            <h3>Bookmarks, Notes &amp; Privacy</h3>
+            <p>Renamed functions, comments, bookmarks, and patches persist across cold starts. No root, no process injection, and no telemetry.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Inside DroidDisasm</h2>
+          <p>Dark-navy workbench palette with a single signal-green accent, 48 dp touch targets, and a fixed action toolbar.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="App Screenshots">
+          <button class="tab-btn active" data-shot="home" role="tab" aria-selected="true">Start Screen</button>
+          <button class="tab-btn" data-shot="screenshot" role="tab" aria-selected="false">Disassembly</button>
+          <button class="tab-btn" data-shot="functions" role="tab" aria-selected="false">Functions</button>
+          <button class="tab-btn" data-shot="relocations" role="tab" aria-selected="false">Relocations</button>
+          <button class="tab-btn" data-shot="hook" role="tab" aria-selected="false">IL2CPP Hook</button>
+          <button class="tab-btn" data-shot="hex" role="tab" aria-selected="false">Hex Window</button>
+          <button class="tab-btn" data-shot="update" role="tab" aria-selected="false">Updater</button>
+        </div>
+
+        <div class="shot-stage">
+          <img id="shot-img" src="home.png" alt="DroidDisasm start screen showing recent libraries and quick actions" width="320" height="640">
+          <div class="shot-info">
+            <h3 id="shot-title">Card-Style Start Screen</h3>
+            <p id="shot-desc">Open an ELF binary, pick an installed APK directly on the device, attach IL2CPP metadata, launch the Python console, or jump back into recent libraries with saved notes and patches.</p>
+            <div class="shot-thumbs" id="shot-thumbs">
+              <img src="home.png" data-shot="home" class="active" alt="Start screen thumbnail" loading="lazy">
+              <img src="screenshot.png" data-shot="screenshot" alt="Disassembly view thumbnail" loading="lazy">
+              <img src="functions.png" data-shot="functions" alt="Functions list thumbnail" loading="lazy">
+              <img src="relocations.png" data-shot="relocations" alt="Relocations browser thumbnail" loading="lazy">
+              <img src="hook.png" data-shot="hook" alt="IL2CPP hook skeleton thumbnail" loading="lazy">
+              <img src="hex.png" data-shot="hex" alt="Hex window thumbnail" loading="lazy">
+              <img src="update.png" data-shot="update" alt="Update dialog thumbnail" loading="lazy">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="python-api">
+      <div class="container split">
+        <div>
+          <div class="sec-head" style="margin-bottom: 18px;">
+            <h2>Embedded Python Scripting</h2>
+            <p>Run scripts directly against the open library using <code>import droiddisasm as dd</code>. Open and save <code>.py</code> files via the system picker with Stop support.</p>
+          </div>
+          <div class="api-list">
+            <div class="api-item"><code>dd.functions() / dd.function()</code><span>List all functions or look up by address/name</span></div>
+            <div class="api-item"><code>dd.disasm(addr, count)</code><span>Decode instructions starting at an address</span></div>
+            <div class="api-item"><code>dd.pseudocode(addr)</code><span>Reconstruct ARM64 function pseudocode</span></div>
+            <div class="api-item"><code>dd.xrefs(addr) / dd.strings()</code><span>Find cross-references and filter strings</span></div>
+            <div class="api-item"><code>dd.find_bytes("1F 20 ?? D5")</code><span>Wildcard byte-pattern search across sections</span></div>
+            <div class="api-item"><code>dd.patch() / dd.nop() / dd.ret_true()</code><span>Patch bytes, invert branches, or undo edits</span></div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-head">
+            <div class="dots"><span class="dot green"></span><span class="dot"></span><span class="dot"></span></div>
+            <span>script.py &bull; DroidDisasm Python Console</span>
+          </div>
+          <pre><code><span class="c-kw">import</span> droiddisasm <span class="c-kw">as</span> dd
+
+<span class="c-mnem">print</span>(dd.name(), dd.arch())
+<span class="c-mnem">print</span>(<span class="c-str">"functions:"</span>, <span class="c-mnem">len</span>(dd.functions()))
+
+<span class="c-kw">for</span> f <span class="c-kw">in</span> dd.functions()[:<span class="c-num">5</span>]:
+    <span class="c-mnem">print</span>(<span class="c-str">"%08X  %6d  %s"</span> % (f.address, f.size, f.name))
+
+<span class="c-cmt"># Patch a check function to always return true</span>
+target = dd.function(<span class="c-str">"CheckLicense"</span>)
+<span class="c-kw">if</span> target:
+    dd.ret_true(target.address)
+    dd.bookmark(target.address, <span class="c-kw">True</span>)</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="build">
+      <div class="container split">
+        <div>
+          <div class="sec-head" style="margin-bottom: 18px;">
+            <h2>Build from Source</h2>
+            <p>DroidDisasm is open-source under the MIT License with vendored Capstone 5.0.9 and Chaquopy.</p>
+          </div>
+          <ul style="padding-left: 20px; color: var(--muted); line-height: 1.9;">
+            <li>JDK 17 or newer</li>
+            <li>Android SDK 37 (compile/target), <code>minSdk 26</code> (Android 8.0+)</li>
+            <li>Android NDK <code>29.0.14206865</code> &amp; CMake <code>3.22.1</code></li>
+            <li>Python 3.10 on <code>PATH</code> for Chaquopy's host-side build step</li>
+          </ul>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-head">
+            <div class="dots"><span class="dot green"></span><span class="dot"></span><span class="dot"></span></div>
+            <span>bash &bull; Gradle Build</span>
+          </div>
+          <pre><code>git clone https://github.com/mdtawhidislamtg/DroidDisasm.git
+cd DroidDisasm
+
+<span class="c-cmt"># Debug APK -> app/build/outputs/apk/debug/app-debug.apk</span>
+./gradlew assembleDebug
+
+<span class="c-cmt"># Signed Release APK (configure keystore.properties first)</span>
+./gradlew assembleRelease</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Frequently Asked Questions</h2>
+          <p>Quick answers about compatibility, permissions, and how DroidDisasm works.</p>
+        </div>
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>Does DroidDisasm require root?</h3>
+            <p>No. It operates strictly on ELF files and installed APKs using standard Android APIs — no root, no ptrace attachment, and no overlay injection.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Why does the app request INTERNET permission?</h3>
+            <p>Only for the optional release check against GitHub Releases (at most once every 6 hours). Nothing about your libraries or device is sent, and you can disable checks on the start screen.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Which CPU architectures are supported?</h3>
+            <p>Disassembly supports <strong>ARM64</strong> (AArch64) and <strong>ARM32</strong> (ARM/Thumb). The app ships native builds for <code>arm64-v8a</code>, <code>armeabi-v7a</code>, and <code>x86_64</code>.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Will patched APKs install on Android 11+?</h3>
+            <p>Yes. Rebuilt APKs preserve page-aligned native libraries and <code>resources.arsc</code>, drop stale v1 signatures, and apply an APK Signature Scheme v2 signature generated on-device.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>DroidDisasm &bull; MIT License &bull; Independent Open-Source Project</div>
+      <div class="footer-links">
+        <a href="https://github.com/mdtawhidislamtg/DroidDisasm">GitHub</a>
+        <a href="https://github.com/mdtawhidislamtg/DroidDisasm/releases">Releases</a>
+        <a href="https://github.com/mdtawhidislamtg/DroidDisasm/blob/main/docs/runtime-features.md">Runtime Features</a>
+        <a href="https://github.com/mdtawhidislamtg/DroidDisasm/blob/main/LICENSE">License</a>
+        <a href="https://github.com/mdtawhidislamtg/DroidDisasm/blob/main/NOTICE">Notice</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var shots = {
+        home: {
+          src: "home.png",
+          title: "Card-Style Start Screen",
+          alt: "DroidDisasm start screen showing recent libraries and quick actions",
+          desc: "Open an ELF binary, pick an installed APK directly on the device, attach IL2CPP metadata, launch the Python console, or jump back into recent libraries with saved notes and patches."
+        },
+        screenshot: {
+          src: "screenshot.png",
+          title: "ARM64 & ARM32 Disassembly View",
+          alt: "DroidDisasm ARM64 disassembly view with syntax highlighting and navigation band",
+          desc: "High-contrast instruction listing with color-coded addresses, mnemonics, registers, immediates, cross-reference comments, and a section navigation band."
+        },
+        functions: {
+          src: "functions.png",
+          title: "Functions & Demangled C++ Symbols",
+          alt: "DroidDisasm function list with demangled C++ names",
+          desc: "Browse ELF symbol tables alongside stripped functions recovered via prologue scanning, with Itanium C++ names demangled for readability."
+        },
+        relocations: {
+          src: "relocations.png",
+          title: "ELF Relocation Browser",
+          alt: "DroidDisasm ELF relocation browser",
+          desc: "Inspect .rel and .rela entries with relocation type, addend, target section, and the imported or internal symbol each slot resolves to."
+        },
+        hook: {
+          src: "hook.png",
+          title: "IL2CPP C++ Hook Skeleton",
+          alt: "DroidDisasm C++ hook skeleton generated for an IL2CPP method",
+          desc: "Generate ready-to-adapt C++ hook skeletons for any Unity IL2CPP method directly from attached global-metadata.dat."
+        },
+        hex: {
+          src: "hex.png",
+          title: "Hex Window Around Patched Bytes",
+          alt: "DroidDisasm hex window highlighting patched bytes",
+          desc: "Inspect 16 to 512 bytes around any address with patched words highlighted next to the original bytes before exporting or rebuilding."
+        },
+        update: {
+          src: "update.png",
+          title: "In-App Release Updater",
+          alt: "DroidDisasm in-app update dialog with release notes",
+          desc: "Optional check against the public GitHub Releases feed with release notes and direct APK handoff to the Android installer."
+        }
+      };
+
+      var img = document.getElementById("shot-img");
+      var title = document.getElementById("shot-title");
+      var desc = document.getElementById("shot-desc");
+      var btns = document.querySelectorAll(".tab-btn");
+      var thumbs = document.querySelectorAll("#shot-thumbs img");
+
+      function select(key) {
+        var item = shots[key];
+        if (!item) return;
+        img.src = item.src;
+        img.alt = item.alt;
+        title.textContent = item.title;
+        desc.textContent = item.desc;
+        btns.forEach(function (b) {
+          var active = b.getAttribute("data-shot") === key;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        thumbs.forEach(function (t) {
+          t.classList.toggle("active", t.getAttribute("data-shot") === key);
+        });
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () { select(b.getAttribute("data-shot")); });
+      });
+      thumbs.forEach(function (t) {
+        t.addEventListener("click", function () { select(t.getAttribute("data-shot")); });
+      });
+    })();
+  </script>
+</body>
+</html>
