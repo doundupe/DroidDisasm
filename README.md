@@ -5,12 +5,15 @@ libraries. It disassembles ARM64 and ARM32 code, builds function graphs, reads
 IL2CPP metadata, applies byte patches, and compares two builds of the same
 library. No root, no desktop, no account.
 
+![DroidDisasm start screen](docs/home.png)
+
 ![DroidDisasm disassembly view](docs/screenshot.png)
 
 ![Function list with demangled C++ names](docs/functions.png)
 
 ![Relocation browser](docs/relocations.png)
 
+![Update dialog with release notes](docs/update.png)
 
 ![C++ hook skeleton for an IL2CPP method](docs/hook.png)
 
