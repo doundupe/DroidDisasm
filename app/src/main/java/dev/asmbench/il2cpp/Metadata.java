@@ -292,10 +292,14 @@ public final class Metadata {
                 int methodFlags = buffer.getShort(position + 24 + extra) & 0xffff;
                 int token = intAt(position + 20 + extra);
                 List<String> parameters = new ArrayList<>(parameterCount);
+                List<String> parameterNames = new ArrayList<>(parameterCount);
                 for (int p = 0; p < parameterCount; p++) {
                     int at = offset[10] + (parameterStart + p) * PARAMETER_SIZE;
                     if (at < 0 || at + PARAMETER_SIZE > data.length) break;
                     parameters.add(typeName(intAt(at + 8)));
+                    String parameterName = string(intAt(at));
+                    parameterNames.add(parameterName.isEmpty()
+                            ? "arg" + p : parameterName);
                 }
                 String signature = accessText(methodFlags);
                 if ((methodFlags & 16) != 0) signature += " static";
@@ -307,7 +311,8 @@ public final class Metadata {
                     signature += parameters.get(p);
                 }
                 signature += ")";
-                list.add(new Method(name, typeName(returnTypeIndex), signature, token));
+                list.add(new Method(name, typeName(returnTypeIndex), signature, token,
+                        (methodFlags & 16) != 0, parameters, parameterNames));
             }
             methodCache = list;
             return list;
@@ -343,13 +348,20 @@ public final class Metadata {
         public final String returnType;
         public final String signature;
         public final int token;
+        public final boolean isStatic;
+        public final List<String> parameterTypes;
+        public final List<String> parameterNames;
         public long address = -1;
 
-        Method(String name, String returnType, String signature, int token) {
+        Method(String name, String returnType, String signature, int token, boolean isStatic,
+               List<String> parameterTypes, List<String> parameterNames) {
             this.name = name;
             this.returnType = returnType;
             this.signature = signature;
             this.token = token;
+            this.isStatic = isStatic;
+            this.parameterTypes = Collections.unmodifiableList(parameterTypes);
+            this.parameterNames = Collections.unmodifiableList(parameterNames);
         }
     }
 }

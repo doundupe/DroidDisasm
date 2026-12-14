@@ -13,6 +13,10 @@ No root, no desktop, no account.
 
 ![Update dialog with release notes](docs/update.png)
 
+![C++ hook skeleton for an IL2CPP method](docs/hook.png)
+
+![Hex window around a patched address](docs/hex.png)
+
 ## Features
 
 - **Disassembly** — ARM64 and ARM32 through a vendored Capstone 5.0.9 build.
@@ -29,13 +33,18 @@ No root, no desktop, no account.
 - **Strings and imports** — scan, filter, and follow references.
 - **Xrefs** — who calls a function and what it calls.
 - **Search** — names, code text, strings, and byte patterns with `??` wildcards.
-- **IL2CPP** — classes, field offsets, method addresses, and a C# listing.
+- **IL2CPP** — classes, field offsets, method addresses, a C# listing, and a
+  C++ hook skeleton for any method. Metadata can be attached from the start
+  screen or from an empty IL2CPP tab.
 - **Patching** — NOP, branch invert/always, return true/false/int/float, raw
   bytes, undo, and export of the patched `.so`.
+- **Hex window** — 128 bytes around any address, with patched words highlighted
+  next to the original bytes.
 - **Notes** — bookmarks, comments, renamed functions, and patches persist per
   library and survive a cold start.
 - **Diff** — compare the open library with an older file or installed app.
-- **Export** — `.lst`, `.c`, `.cs`, `.info`, comparison text, and patched `.so`.
+- **Export** — `.lst`, `.c`, `.cs`, `.info`, comparison text, a patched `.so`,
+  and a GameGuardian `.lua` patch script.
 - **Copy helpers** — address, listing line, byte signature, and file offset.
 - **Updates** — the start screen offers a newer published release with its
   notes, downloads the APK, and hands it to the system installer. Checks run at
@@ -46,6 +55,11 @@ The app asks for `INTERNET` for one thing only: reading the public release feed
 to offer a newer version. That request sends nothing about the library or the
 device. Everything else happens locally, and automatic checks can be switched
 off from the start screen.
+
+The app does not inject input, attach to another process, draw over other apps,
+or require root. See [docs/runtime-features.md](docs/runtime-features.md) for
+how the runtime-style tools (API dump, hook generator, hex window, patch
+script) work on files.
 
 ## Requirements
 
@@ -111,6 +125,7 @@ app/src/main/java/dev/asmbench/
   analysis/   ELF-backed library model, disassembly, pseudocode, patches
   core/       JNI bridge to Capstone
   elf/        ELF32/ELF64 parser
+  export/     C# API listing, C++ hook skeleton, GameGuardian Lua
   il2cpp/     metadata and registration tables
   script/     Java surface for the Python module
   ui/         listing adapter, graph view, navigation band, theme helpers
@@ -132,6 +147,9 @@ app/src/main/assets/scripts/  example scripts
   outside that subset are shown exactly as stored in the symbol table.
 - IL2CPP address resolution is tested against a synthetic ELF + metadata pair
   that follows Unity's struct layout; a real Unity title is not bundled.
+- Hook output is a skeleton. The hook kit (`DobbyHook`, `getAbsoluteAddress`)
+  comes from your own project.
+- The exported Lua script assumes one loaded module matches the library name.
 - English is the only shipped language in this release. New translations can
   be added under `app/src/main/res/values-xx/strings.xml` and registered in
   `MainActivity` (`LANGUAGES` and `LANGUAGE_NAMES`).

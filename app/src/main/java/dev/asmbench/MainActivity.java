@@ -47,6 +47,9 @@ import dev.asmbench.elf.ElfRelocation;
 import dev.asmbench.elf.ElfSection;
 import dev.asmbench.elf.ElfSegment;
 import dev.asmbench.elf.ElfSymbol;
+import dev.asmbench.export.ApiDump;
+import dev.asmbench.export.GgScript;
+import dev.asmbench.export.HookSource;
 import dev.asmbench.il2cpp.Metadata;
 import dev.asmbench.il2cpp.Il2CppResolver;
 import dev.asmbench.ui.GraphView;
@@ -1469,6 +1472,8 @@ public final class MainActivity extends AppCompatActivity {
             if (row.typeIndex == -2) {
                 il2cppClass = -1;
                 rebuild();
+            } else if (row.typeIndex == -3) {
+                pickMetadata();
             } else if (row.typeIndex >= 0) {
                 il2cppClass = row.typeIndex;
                 if (!filterText.isEmpty()) {
@@ -1477,6 +1482,8 @@ public final class MainActivity extends AppCompatActivity {
                     rebuild();
                 }
                 list.setSelection(0);
+            } else if (row.address > 0) {
+                showHookDialog(row.address);
             }
             return;
         }
@@ -1852,8 +1859,9 @@ public final class MainActivity extends AppCompatActivity {
         Metadata metadata = library.metadata();
         if (metadata == null) {
             String message = getString(R.string.no_il2cpp);
-            if (!filterText.isEmpty()) message = getString(R.string.not_found);
-            setRows(Collections.singletonList(new Row(info(message, R.color.ab_dim), -1)));
+            Row empty = new Row(info(message, R.color.ab_dim), -1);
+            if (filterText.isEmpty()) empty.typeIndex = -3;
+            setRows(Collections.singletonList(empty));
             return;
         }
         if (il2cppClass >= 0) {
@@ -1929,7 +1937,7 @@ public final class MainActivity extends AppCompatActivity {
                         Ui.color(this, R.color.ab_comment));
             }
             Ui.append(text, method.signature, Ui.color(this, R.color.ab_text));
-            built.add(new Row(text, -1));
+            built.add(new Row(text, method.address > 0 ? method.address : -1));
         }
         setRows(built);
         list.setSelection(0);
@@ -2598,6 +2606,7 @@ public final class MainActivity extends AppCompatActivity {
         labels.add(getString(R.string.ctx_patch));
         if (patched) labels.add(getString(R.string.ctx_revert));
         labels.add(getString(R.string.ctx_xrefs));
+        labels.add(getString(R.string.ctx_hex_window));
         labels.add(getString(R.string.ctx_copy_address));
         labels.add(getString(R.string.ctx_copy_line));
         labels.add(getString(R.string.ctx_copy_signature));
@@ -2620,12 +2629,14 @@ public final class MainActivity extends AppCompatActivity {
                     } else if (which == base) {
                         findXrefs();
                     } else if (which == base + 1) {
-                        copy(Ui.address(address));
+                        showHexWindow(address);
                     } else if (which == base + 2) {
-                        copyLine();
+                        copy(Ui.address(address));
                     } else if (which == base + 3) {
-                        copySignature();
+                        copyLine();
                     } else if (which == base + 4) {
+                        copySignature();
+                    } else if (which == base + 5) {
                         copyFileOffset();
                     }
                 })
@@ -2667,8 +2678,131 @@ public final class MainActivity extends AppCompatActivity {
         copy(String.format(Locale.US, "0x%X", offset));
     }
 
-    private void renameCurrent() {
-        Function function = currentFunction();
+    private void showHookDialog(long address) {
+        Metadata metadata = library == null ? null : library.metadata();
+        if (metadata == null) {
+            appendOutput(getString(R.string.no_il2cpp));
+            return;
+        }
+        Metadata.Type owner = null;
+        Metadata.Method method = null;
+        search:
+        for (Metadata.Type type : metadata.types()) {
+            for (Metadata.Method candidate : type.methods()) {
+                if (candidate.address == address) {
+                    owner = type;
+                    method = candidate;
+                    break search;
+                }
+            }
+        }
+        if (method == null || owner == null) {
+            appendOutput(getString(R.string.hook_none));
+            return;
+        }
+
+        String code = HookSource.build(library, owner, method);
+        TextView body = new TextView(this);
+        body.setText(code);
+        body.setTextSize(11f);
+        body.setTypeface(android.graphics.Typeface.MONOSPACE);
+        body.setTextColor(getColor(R.color.ab_text));
+        body.setTextIsSelectable(true);
+        int pad = Math.round(14 * getResources().getDisplayMetrics().density);
+        body.setPadding(pad, pad, pad, pad);
+        ScrollView scroller = new ScrollView(this);
+        scroller.addView(body);
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        int height = Math.round(320 * getResources().getDisplayMetrics().density);
+        frame.addView(scroller, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, height));
+
+        String head = owner.name() + "::" + method.name;
+        final String signature = method.signature;
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.hook_title, head))
+                .setView(frame)
+                .setPositiveButton(R.string.hook_copy,
+                        (dialog, which) -> copy(code))
+                .setNeutralButton(R.string.hook_signature,
+                        (dialog, which) -> copy(signature))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showHexWindow(long address) {
+        if (library == null || address < 0) return;
+        long file = library.elf().virtualToFile(address);
+        if (file < 0 || file >= library.originalBytes().length) {
+            appendOutput(getString(R.string.not_found));
+            return;
+        }
+        byte[] data = library.originalBytes();
+        int length = (int) Math.min(128, data.length - file);
+        length -= length % 8;
+
+        SpannableStringBuilder text = new SpannableStringBuilder();
+        Ui.append(text, getString(R.string.hex_title, Ui.address(address)) + "\n",
+                Ui.color(this, R.color.ab_name));
+        Ui.append(text, "file 0x" + Long.toHexString(file).toUpperCase(Locale.US)
+                        + "  " + length + " bytes\n\n",
+                Ui.color(this, R.color.ab_dim));
+        StringBuilder copy = new StringBuilder(length * 3);
+
+        for (int row = 0; row * 8 < length; row++) {
+            long rowAddress = address + row * 8L;
+            Ui.append(text, Ui.address(rowAddress) + "  ",
+                    Ui.color(this, R.color.ab_address));
+            for (int i = 0; i < 8 && row * 8 + i < length; i++) {
+                int value = data[(int) file + row * 8 + i] & 0xff;
+                boolean changed = byteChanged(address + row * 8 + i, value);
+                Ui.append(text, String.format(Locale.US, "%02X ", value),
+                        Ui.color(this, changed ? R.color.ab_number : R.color.ab_text));
+                if (copy.length() > 0) copy.append(' ');
+                copy.append(String.format(Locale.US, "%02X", value));
+            }
+            Ui.append(text, " ", Ui.color(this, R.color.ab_dim));
+            for (int i = 0; i < 8 && row * 8 + i < length; i++) {
+                int value = data[(int) file + row * 8 + i] & 0xff;
+                char shown = value >= 0x20 && value <= 0x7e ? (char) value : '.';
+                Ui.append(text, String.valueOf(shown), Ui.color(this, R.color.ab_string));
+            }
+            text.append('\n');
+        }
+
+        TextView body = new TextView(this);
+        body.setText(text);
+        body.setTextSize(10f);
+        body.setTypeface(android.graphics.Typeface.MONOSPACE);
+        body.setTextIsSelectable(true);
+        int pad = Math.round(14 * getResources().getDisplayMetrics().density);
+        body.setPadding(pad, pad, pad, pad);
+        ScrollView scroller = new ScrollView(this);
+        scroller.addView(body);
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        int height = Math.round(340 * getResources().getDisplayMetrics().density);
+        frame.addView(scroller, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, height));
+
+        String hex = copy.toString();
+        new AlertDialog.Builder(this)
+                .setTitle(Ui.address(address))
+                .setView(frame)
+                .setPositiveButton(R.string.hex_copy, (dialog, which) -> copy(hex))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private boolean byteChanged(long address, int value) {
+        for (Library.Patch patch : library.patches().values()) {
+            long delta = address - patch.address;
+            if (delta < 0 || delta >= patch.before.length) continue;
+            if ((patch.before[(int) delta] & 0xff) != value) return true;
+        }
+        return false;
+    }
+
+    private void renameCurrent() {        Function function = currentFunction();
         if (function == null) {
             appendOutput(getString(R.string.no_function));
             return;
@@ -3136,6 +3270,8 @@ public final class MainActivity extends AppCompatActivity {
         if (!library.patches().isEmpty()) {
             labels.add(getString(R.string.export_so));
             kinds.add("so");
+            labels.add(getString(R.string.export_gg));
+            kinds.add("gg");
         }
         if (diffOld != null) {
             labels.add(getString(R.string.export_diff));
@@ -3153,6 +3289,7 @@ public final class MainActivity extends AppCompatActivity {
                             "[^A-Za-z0-9._-]", "_");
                     String extension = kind.equals("lst") ? ".lst"
                             : kind.equals("cs") ? ".cs"
+                            : kind.equals("gg") ? ".lua"
                             : kind.equals("so") ? ".so"
                             : kind.equals("c_one") || kind.equals("c_all") ? ".c"
                             : ".txt";
@@ -3187,7 +3324,9 @@ public final class MainActivity extends AppCompatActivity {
                 } else if (kind.equals("diff")) {
                     text.append(buildDiffText());
                 } else if (kind.equals("cs")) {
-                    buildCsInto(text);
+                    text.append(ApiDump.build(library));
+                } else if (kind.equals("gg")) {
+                    text.append(GgScript.build(library));
                 } else if (kind.equals("c_one")) {
                     Function function = currentFunction();
                     if (function == null) throw new Exception(getString(R.string.no_function));

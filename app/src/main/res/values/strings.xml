@@ -32,6 +32,14 @@
   <string name="ctx_patch">Apply patch…</string>
   <string name="ctx_rename">Rename %1$s</string>
   <string name="ctx_revert">Revert patch</string>
+  <string name="ctx_hex_window">Hex window (128 bytes)</string>
+  <string name="hex_title">Hex %1$s</string>
+  <string name="hex_copy">Copy hex</string>
+  <string name="hook_title">C++ hook — %1$s</string>
+  <string name="hook_copy">Copy code</string>
+  <string name="hook_signature">Copy signature</string>
+  <string name="hook_none">No IL2CPP method starts at this address.</string>
+  <string name="export_gg">Save .lua (GameGuardian patches)</string>
   <string name="ctx_xrefs">References</string>
   <string name="diff_again">▶ Compare another build</string>
   <string name="diff_app">▶ Old build from installed apps…</string>
