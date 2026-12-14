@@ -47,5 +47,6 @@
     <color name="band_other">#ff1f2a3d</color>
 
     <color name="ab_scrim">#cc050a12</color>
+    <color name="ic_launcher_background">#ff0a101c</color>
 
 </resources>

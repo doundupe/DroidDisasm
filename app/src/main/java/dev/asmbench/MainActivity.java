@@ -296,7 +296,7 @@ public final class MainActivity extends AppCompatActivity {
         });
         outputTitle.setOnClickListener(view -> toggleOutput());
 
-        appendOutput("AsmBench ready.");
+        appendOutput("DroidDisasm ready.");
         showHome(true);
         handleIntent(getIntent());
         autoCheckForUpdates();

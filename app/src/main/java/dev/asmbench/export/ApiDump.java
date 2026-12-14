@@ -91,7 +91,7 @@ public final class ApiDump {
 
     private static void appendHeader(StringBuilder out, Library library,
                                      Metadata metadata, String image, String kind) {
-        out.append("// AsmBench ").append(kind).append('\n');
+        out.append("// DroidDisasm ").append(kind).append('\n');
         out.append("// library  : ").append(library.displayName()).append('\n');
         out.append("// arch     : ").append(library.architecture()).append('\n');
         out.append("// metadata : v").append(metadata.version)

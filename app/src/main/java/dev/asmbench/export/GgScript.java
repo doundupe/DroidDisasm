@@ -43,13 +43,13 @@ public final class GgScript {
     public static String build(Library library) {
         StringBuilder out = new StringBuilder(4096);
         String name = library.displayName();
-        out.append("-- AsmBench ").append(BuildConfig.VERSION_NAME)
+        out.append("-- DroidDisasm ").append(BuildConfig.VERSION_NAME)
                 .append(" — GameGuardian patch script\n");
         out.append("-- target: ").append(name).append('\n');
         out.append("-- patches: ").append(library.patches().size()).append("\n\n");
 
         if (library.patches().isEmpty()) {
-            out.append("-- Apply a patch in AsmBench first, then export again.\n");
+            out.append("-- Apply a patch in DroidDisasm first, then export again.\n");
             return out.toString();
         }
 
@@ -57,7 +57,7 @@ public final class GgScript {
         out.append("local target = \"").append(name.replace("\"", "\\\"")).append("\"\n");
         out.append("local ranges = gg.getRangesList(target)\n");
         out.append("if #ranges == 0 then\n");
-        out.append("    gg.toast(\"AsmBench: \" .. target .. \" is not loaded\")\n");
+        out.append("    gg.toast(\"DroidDisasm: \" .. target .. \" is not loaded\")\n");
         out.append("    return\n");
         out.append("end\n\n");
 
@@ -81,7 +81,7 @@ public final class GgScript {
             out.append("})\n\n");
         }
 
-        out.append("gg.toast(\"AsmBench: ").append(patches.size())
+        out.append("gg.toast(\"DroidDisasm: ").append(patches.size())
                 .append(" patch(es) applied\")\n");
         return out.toString();
     }

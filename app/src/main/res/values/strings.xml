@@ -8,11 +8,11 @@
   <string name="apk_install_message">Install the rebuilt package now? Remove the existing copy first if its signature differs.</string>
   <string name="apk_install_title">Rebuilt package</string>
   <string name="apk_no_entry">The source library entry is no longer known.</string>
-  <string name="apk_permission">Allow installing apps for AsmBench. The install prompt resumes when you return.</string>
+  <string name="apk_permission">Allow installing apps for DroidDisasm. The install prompt resumes when you return.</string>
   <string name="apk_source_missing">The source package is no longer readable. Open the library again.</string>
   <string name="app_detail">%1$s\nLibraries: %2$d</string>
   <string name="app_detail_system">%1$s\nLibraries: %2$d · system</string>
-  <string name="app_name">AsmBench</string>
+  <string name="app_name">DroidDisasm</string>
   <string name="bad_address">No address or symbol matches that input.</string>
   <string name="bad_pattern">Pattern not understood. Use hex bytes and ?? for any byte.</string>
   <string name="busy">Another task is still running.</string>
@@ -114,7 +114,7 @@
   <string name="update_on">On</string>
   <string name="update_off">Off</string>
   <string name="update_checking">Checking for updates…</string>
-  <string name="update_latest">AsmBench %1$s is the latest release.</string>
+  <string name="update_latest">DroidDisasm %1$s is the latest release.</string>
   <string name="update_failed">Update check failed: %1$s</string>
   <string name="update_title">Update available — %1$s</string>
   <string name="update_no_notes">No release notes were published for this version.</string>
@@ -123,9 +123,9 @@
   <string name="update_page">Release page</string>
   <string name="update_downloading">Downloading %1$s…</string>
   <string name="update_download_failed">Download failed: %1$s</string>
-  <string name="update_ready">Install AsmBench %1$s now?</string>
+  <string name="update_ready">Install DroidDisasm %1$s now?</string>
   <string name="update_install_now">Install</string>
-  <string name="update_permission">Allow AsmBench to install apps, then tap Install again.</string>
+  <string name="update_permission">Allow DroidDisasm to install apps, then tap Install again.</string>
   <string name="update_no_installer">No app on this device can install the package.</string>
   <string name="update_no_page">This release has no published page.</string>
   <string name="home_metadata">Attach global-metadata.dat</string>
@@ -204,7 +204,7 @@
   <string name="script_done">finished in %1$s s</string>
   <string name="script_examples">Samples</string>
   <string name="script_failed">failed after %1$s s</string>
-  <string name="script_hint"># Python 3 · import asmbench · asmbench.help()</string>
+  <string name="script_hint"># Python 3 · import droiddisasm · droiddisasm.help()</string>
   <string name="script_open">Open .py</string>
   <string name="script_output">Output</string>
   <string name="script_run">▶ Run</string>
@@ -215,7 +215,7 @@
   <string name="script_stopped">stopped after %1$s s</string>
   <string name="script_stopping">stopping…</string>
   <string name="script_too_big">Scripts are limited to 1 MB.</string>
-  <string name="script_warning">Run only scripts you trust. A script can read and change the open library, with the same reach as AsmBench itself. Load it into the editor?</string>
+  <string name="script_warning">Run only scripts you trust. A script can read and change the open library, with the same reach as DroidDisasm itself. Load it into the editor?</string>
   <string name="search_apps">search apps…</string>
   <string name="search_help">Type a query, then press GO.\n\nnames : functions, sub_, strings, members, IL2CPP fields\ncode : any text in the listing\nbytes : a pattern such as 1F 20 ?? D5\n\nExamples: sub_ bool float http fcmp</string>
   <string name="search_libs">search libraries…</string>
@@ -244,7 +244,7 @@
   <string name="tutorial_text_2">Tap a line to select it.\nTap again to follow a branch, call or string.\nLong-press (or use Edit) for references, rename, comments, bookmarks and patches.\n\nThe bar above the listing searches the code. ▲ ▼ moves between matches; ALL lists every match.\n‹ Back returns to the previous view.</string>
   <string name="tutorial_text_3">F5 shows pseudocode for the current function.\nGraph draws the function flow (flow) or callers and callees (calls).\nGreen means taken, red means not taken, blue means unconditional.\nDrag to pan, pinch to zoom, double-tap to recenter.</string>
   <string name="tutorial_text_4">Search covers names, sub_, strings, \"bool\", \"float\" and byte patterns.\nIL2CPP lists classes, field offsets and method offsets from Unity metadata.\nNotes holds your bookmarks, comments, names and patches.\nDiff shows what changed between two builds.\nExport writes .lst, .c, .cs or a patched .so.\n\nPseudocode and inferred types are best-effort readings of the instructions.</string>
-  <string name="tutorial_title_1">Meet AsmBench</string>
+  <string name="tutorial_title_1">Meet DroidDisasm</string>
   <string name="tutorial_title_2">Disassembly</string>
   <string name="tutorial_title_3">Pseudocode, graphs and xrefs</string>
   <string name="tutorial_title_4">Search, IL2CPP and exports</string>

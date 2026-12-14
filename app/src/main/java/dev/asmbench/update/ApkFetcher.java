@@ -52,7 +52,7 @@ public final class ApkFetcher {
         }
         File dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
         if (dir == null) dir = context.getFilesDir();
-        String name = release.apkName.isEmpty() ? "AsmBench.apk" : release.apkName;
+        String name = release.apkName.isEmpty() ? "DroidDisasm.apk" : release.apkName;
         destination = new File(dir, name);
         if (destination.exists() && !destination.delete()) {
             // A stale file is harmless; the download manager overwrites it.

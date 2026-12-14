@@ -61,7 +61,7 @@ public final class UpdateChecker {
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
             connection.setRequestProperty("Accept", "application/vnd.github+json");
-            connection.setRequestProperty("User-Agent", "AsmBench/" + currentVersion);
+            connection.setRequestProperty("User-Agent", "DroidDisasm/" + currentVersion);
             int code = connection.getResponseCode();
             if (code != HttpURLConnection.HTTP_OK) {
                 throw new IOException("HTTP " + code);

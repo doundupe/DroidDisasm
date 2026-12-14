@@ -7,7 +7,7 @@ import sys
 import threading
 import traceback
 
-import asmbench
+import droiddisasm as asmbench
 
 SCRIPT = "script.py"
 
@@ -103,7 +103,8 @@ def run(host, code):
             # Stop may have been pressed while Python was still starting.
             if host.cancelled():
                 return "stopped"
-            exec(compiled, {"__name__": "__main__", "asmbench": asmbench})
+            exec(compiled, {"__name__": "__main__", "asmbench": asmbench,
+                    "droiddisasm": asmbench})
         finally:
             _disarm()
         return "ok"

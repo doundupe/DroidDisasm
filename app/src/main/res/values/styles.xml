@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.AsmBench" parent="@style/Theme.MaterialComponents.NoActionBar">
+    <style name="Theme.DroidDisasm" parent="@style/Theme.MaterialComponents.NoActionBar">
         <item name="android:textColorPrimary">@color/ab_text</item>
         <item name="android:textColorSecondary">@color/ab_text_muted</item>
         <item name="android:textColorHint">@color/ab_dim</item>
@@ -19,8 +19,8 @@
         <item name="colorSurface">@color/ab_surface</item>
         <item name="colorOnSurface">@color/ab_text</item>
         <item name="colorError">@color/ab_danger</item>
-        <item name="android:alertDialogTheme">@style/Theme.AsmBench.Dialog</item>
-        <item name="materialAlertDialogTheme">@style/Theme.AsmBench.Dialog</item>
+        <item name="android:alertDialogTheme">@style/Theme.DroidDisasm.Dialog</item>
+        <item name="materialAlertDialogTheme">@style/Theme.DroidDisasm.Dialog</item>
     </style>
 
     <style name="DialogButton" parent="@android:style/Widget.Material.Button.Borderless">
@@ -32,7 +32,7 @@
         <item name="android:minHeight">44dp</item>
     </style>
 
-    <style name="Theme.AsmBench.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+    <style name="Theme.DroidDisasm.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@color/ab_surface</item>
         <item name="android:colorAccent">@color/ab_accent</item>
         <item name="android:textColorPrimary">@color/ab_text</item>

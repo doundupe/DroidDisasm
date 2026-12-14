@@ -284,7 +284,7 @@ public final class ApkSigner {
                 .setKeySize(2048)
                 .setDigests(KeyProperties.DIGEST_SHA256)
                 .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1)
-                .setCertificateSubject(new X500Principal("CN=AsmBench"))
+                .setCertificateSubject(new X500Principal("CN=DroidDisasm"))
                 .setCertificateSerialNumber(
                         BigInteger.valueOf(System.currentTimeMillis()))
                 .setCertificateNotBefore(new Date(now.getTime() - 86400000L))

@@ -1,17 +1,16 @@
-# AsmBench
+# DroidDisasm
 
-AsmBench is an on-device workbench for Android native libraries. It
-disassembles ARM64 and ARM32 code, builds function graphs, reads IL2CPP
-metadata, applies byte patches, and compares two builds of the same library.
-No root, no desktop, no account.
+DroidDisasm (formerly AsmBench) is an on-device workbench for Android native
+libraries. It disassembles ARM64 and ARM32 code, builds function graphs, reads
+IL2CPP metadata, applies byte patches, and compares two builds of the same
+library. No root, no desktop, no account.
 
-![AsmBench disassembly view](docs/screenshot.png)
+![DroidDisasm disassembly view](docs/screenshot.png)
 
 ![Function list with demangled C++ names](docs/functions.png)
 
 ![Relocation browser](docs/relocations.png)
 
-![Update dialog with release notes](docs/update.png)
 
 ![C++ hook skeleton for an IL2CPP method](docs/hook.png)
 
@@ -111,15 +110,15 @@ and passwords: Android will not install an update signed with a different key.
 Open a library, then open **Python** from the menu or the start page.
 
 ```python
-import asmbench
+import droiddisasm as dd
 
-print(asmbench.name(), asmbench.arch())
-print("functions:", len(asmbench.functions()))
+print(dd.name(), dd.arch())
+print("functions:", len(dd.functions()))
 
-for f in asmbench.functions()[:10]:
+for f in dd.functions()[:10]:
     print("%08X  %6d  %s" % (f.address, f.size, f.name))
 
-asmbench.help()
+dd.help()
 ```
 
 The API covers library metadata, functions, strings, disassembly, pseudocode,
@@ -143,7 +142,8 @@ app/src/main/cpp/
   capstone/   vendored Capstone 5.0.9
   asmbench_jni.c
 app/src/main/python/
-  asmbench.py scripting API
+  droiddisasm.py scripting API
+  asmbench.py compatibility alias
   asmrun.py   script runner with stop support
 app/src/main/assets/scripts/  example scripts
 ```
@@ -172,5 +172,5 @@ app/src/main/assets/scripts/  example scripts
 MIT for the project's original code and resources; see `LICENSE`.
 Third-party components and their licenses are listed in `NOTICE`.
 
-AsmBench is an independent project and is not affiliated with, endorsed by, or
+DroidDisasm is an independent project and is not affiliated with, endorsed by, or
 sponsored by any commercial disassembler vendor.
