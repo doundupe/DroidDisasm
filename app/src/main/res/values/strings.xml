@@ -2,6 +2,14 @@
 <resources>
   <string name="all_classes">‹ all classes</string>
   <string name="all_types">‹ all types</string>
+  <string name="apk_built">Rebuilt package: %1$d KB</string>
+  <string name="apk_install">Install</string>
+  <string name="apk_install_failed">No installer accepted the package.</string>
+  <string name="apk_install_message">Install the rebuilt package now? Remove the existing copy first if its signature differs.</string>
+  <string name="apk_install_title">Rebuilt package</string>
+  <string name="apk_no_entry">The source library entry is no longer known.</string>
+  <string name="apk_permission">Allow installing apps for AsmBench. The install prompt resumes when you return.</string>
+  <string name="apk_source_missing">The source package is no longer readable. Open the library again.</string>
   <string name="app_detail">%1$s\nLibraries: %2$d</string>
   <string name="app_detail_system">%1$s\nLibraries: %2$d · system</string>
   <string name="app_name">AsmBench</string>
@@ -80,6 +88,7 @@
   <string name="example_strings">Strings and their references</string>
   <string name="export_c">Save .c (pseudocode, whole library)</string>
   <string name="export_c_one">Save .c (current function only)</string>
+  <string name="export_apk">Save APK (rebuilt, re-signed)</string>
   <string name="export_cs">Save .cs (IL2CPP C# listing)</string>
   <string name="export_diff">Save comparison (.txt)</string>
   <string name="export_lst">Save .lst (full listing)</string>

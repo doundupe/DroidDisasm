@@ -148,6 +148,10 @@ public final class MainActivity extends AppCompatActivity {
     private List<Long> xrefs = new ArrayList<>();
     private long xrefTarget = -1;
     private String exportKind;
+    private byte[] archiveSource;
+    private String archiveSourcePath;
+    private String archiveEntry;
+    private String archiveName;
     private String exportImage;
     private int exportMax;
     private int il2cppClass = -1;
@@ -166,6 +170,7 @@ public final class MainActivity extends AppCompatActivity {
     private dev.asmbench.update.UpdateChecker updateChecker;
     private dev.asmbench.update.ApkFetcher apkFetcher;
     private android.net.Uri pendingApkUri;
+    private android.net.Uri pendingExportApk;
     private String pendingApkVersion = "";
 
     private static final class DiffItem {
@@ -305,6 +310,12 @@ public final class MainActivity extends AppCompatActivity {
             if (!dev.asmbench.update.Installer.open(this, apk)) {
                 toast(getString(R.string.update_no_installer));
             }
+        }
+        if (pendingExportApk != null
+                && dev.asmbench.update.Installer.canInstall(this)) {
+            android.net.Uri apk = pendingExportApk;
+            pendingExportApk = null;
+            promptInstallApk(apk);
         }
     }
 
@@ -1167,9 +1178,11 @@ public final class MainActivity extends AppCompatActivity {
                 byte[] loaded = data;
                 byte[] loadedMetadata = metadata;
                 String libraryName = label;
+                String archiveLabel = new File(apk).getName();
                 runOnUiThread(() -> {
                     setBusy(false);
-                    openLibrary(libraryName, loaded, uri, loadedMetadata);
+                    openLibrary(libraryName, loaded, uri, loadedMetadata,
+                            null, apk, entry, archiveLabel);
                 });
             } catch (Throwable error) {
                 runOnUiThread(() -> {
@@ -1224,7 +1237,7 @@ public final class MainActivity extends AppCompatActivity {
                     if (entries.isEmpty()) {
                         throw new Exception(getString(R.string.no_libs));
                     }
-                    runOnUiThread(() -> chooseZipLibrary(uri, name, entries));
+                    runOnUiThread(() -> chooseZipLibrary(uri, name, entries, data));
                     return;
                 }
                 runOnUiThread(() -> {
@@ -1240,10 +1253,12 @@ public final class MainActivity extends AppCompatActivity {
         }).start();
     }
 
-    private void chooseZipLibrary(Uri uri, String name, List<ZipLibrary> entries) {
+    private void chooseZipLibrary(Uri uri, String name, List<ZipLibrary> entries,
+                                  byte[] archiveBytes) {
         setBusy(false);
         if (entries.size() == 1) {
-            openLibrary(name, entries.get(0).data, uri);
+            openLibrary(name, entries.get(0).data, uri, null,
+                    archiveBytes, null, entries.get(0).name, name);
             return;
         }
         String[] labels = new String[entries.size()];
@@ -1251,16 +1266,19 @@ public final class MainActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(name)
                 .setItems(labels, (dialog, which) ->
-                        openLibrary(name, entries.get(which).data, uri))
+                        openLibrary(name, entries.get(which).data, uri, null,
+                                archiveBytes, null, entries.get(which).name, name))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
 
     private void openLibrary(String name, byte[] data, Uri uri) {
-        openLibrary(name, data, uri, null);
+        openLibrary(name, data, uri, null, null, null, null, null);
     }
 
-    private void openLibrary(String name, byte[] data, Uri uri, byte[] metadataBytes) {
+    private void openLibrary(String name, byte[] data, Uri uri, byte[] metadataBytes,
+                             byte[] archiveBytes, String archivePath,
+                             String archiveEntryName, String archiveLabel) {
         setBusy(true);
         new Thread(() -> {
             try {
@@ -1283,6 +1301,10 @@ public final class MainActivity extends AppCompatActivity {
                 long millis = (System.nanoTime() - started) / 1_000_000;
                 runOnUiThread(() -> {
                     setBusy(false);
+                    archiveSource = archiveBytes;
+                    archiveSourcePath = archivePath;
+                    archiveEntry = archiveEntryName;
+                    archiveName = archiveLabel;
                     installLibrary(loaded, uri, millis);
                 });
             } catch (Throwable error) {
@@ -3364,6 +3386,10 @@ public final class MainActivity extends AppCompatActivity {
             labels.add(getString(R.string.export_gg));
             kinds.add("gg");
         }
+        if (archiveEntry != null) {
+            labels.add(getString(R.string.export_apk));
+            kinds.add("apk");
+        }
         if (diffOld != null) {
             labels.add(getString(R.string.export_diff));
             kinds.add("diff");
@@ -3389,7 +3415,13 @@ public final class MainActivity extends AppCompatActivity {
     private void startExport(String kind) {
         if (library == null) return;
         exportKind = kind;
-        String name = library.displayName().replaceAll(
+        String name;
+        if (kind.equals("apk")) {
+            name = dev.asmbench.pkg.ApkBuilder.outputName(archiveName);
+            createDocument.launch(name);
+            return;
+        }
+        name = library.displayName().replaceAll(
                 "[^A-Za-z0-9._-]", "_");
         String extension = kind.equals("lst") ? ".lst"
                 : kind.equals("cs") ? ".cs"
@@ -3527,8 +3559,35 @@ public final class MainActivity extends AppCompatActivity {
         exportKind = null;
         setBusy(true);
         new Thread(() -> {
-            try (OutputStream output = getContentResolver().openOutputStream(uri, "wt")) {
+            try (OutputStream output = getContentResolver().openOutputStream(uri,
+                    "apk".equals(kind) ? "w" : "wt")) {
                 if (output == null) throw new Exception("no stream");
+                if (kind.equals("apk")) {
+                    byte[] source = archiveSource;
+                    if (source == null) {
+                        if (archiveSourcePath == null) {
+                            throw new Exception(getString(R.string.apk_source_missing));
+                        }
+                        try (InputStream input = new FileInputStream(archiveSourcePath)) {
+                            source = readStream(input);
+                        }
+                    }
+                    String entry = archiveEntry;
+                    if (entry == null) {
+                        throw new Exception(getString(R.string.apk_no_entry));
+                    }
+                    byte[] content = library.originalBytes();
+                    long size = dev.asmbench.pkg.ApkBuilder.rebuild(
+                            source, entry, content, getCacheDir(), output);
+                    String saved = uri.toString();
+                    runOnUiThread(() -> {
+                        setBusy(false);
+                        appendOutput(getString(R.string.saved, saved));
+                        appendOutput(getString(R.string.apk_built, size / 1024));
+                        promptInstallApk(uri);
+                    });
+                    return;
+                }
                 if (kind.equals("so")) {
                     output.write(library.originalBytes());
                     String saved = uri.toString();
@@ -3586,6 +3645,25 @@ public final class MainActivity extends AppCompatActivity {
                 });
             }
         }).start();
+    }
+
+    private void promptInstallApk(Uri apkUri) {
+        if (!dev.asmbench.update.Installer.canInstall(this)) {
+            pendingExportApk = apkUri;
+            appendOutput(getString(R.string.apk_permission));
+            dev.asmbench.update.Installer.requestPermission(this);
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.apk_install_title)
+                .setMessage(R.string.apk_install_message)
+                .setPositiveButton(R.string.apk_install, (dialog, which) -> {
+                    if (!dev.asmbench.update.Installer.open(this, apkUri)) {
+                        appendOutput(getString(R.string.apk_install_failed));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void buildCsInto(StringBuilder text) {

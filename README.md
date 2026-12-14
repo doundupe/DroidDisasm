@@ -46,6 +46,11 @@ No root, no desktop, no account.
 - **Diff** — compare the open library with an older file or installed app.
 - **Export** — `.lst`, `.c`, `.cs`, `.info`, comparison text, a patched `.so`,
   and a GameGuardian `.lua` patch script shown in a preview before saving.
+- **Package rebuild** — save a rebuilt APK with the patched library inside.
+  Untouched entries keep their compressed bytes, native libraries are stored
+  page-aligned, `resources.arsc` stays stored and aligned, stale first-generation
+  signature files are dropped, and the package is re-signed (v2) with a key
+  generated on this device. The export offers to install the result when done.
 - **Copy helpers** — address, listing line, byte signature, and file offset.
 - **Updates** — the start screen offers a newer published release with its
   notes, downloads the APK, and hands it to the system installer. Checks run at
@@ -128,6 +133,7 @@ app/src/main/java/dev/asmbench/
   elf/        ELF32/ELF64 parser
   export/     C# API listing, C++ hook skeleton, GameGuardian Lua
   il2cpp/     metadata and registration tables
+  pkg/        ZIP repack, v2 signing, package rebuild
   script/     Java surface for the Python module
   ui/         listing adapter, graph view, navigation band, theme helpers
 app/src/main/cpp/
@@ -151,6 +157,9 @@ app/src/main/assets/scripts/  example scripts
 - Hook output is a skeleton. The hook kit (`DobbyHook`, `getAbsoluteAddress`)
   comes from your own project.
 - The exported Lua script assumes one loaded module matches the library name.
+- Rebuilt packages carry a v2 signature only, which matches the app's Android
+  8.0 floor. The signing key is generated on the device and is not exportable;
+  a package rebuilt on another install has a different identity.
 - English is the only shipped language in this release. New translations can
   be added under `app/src/main/res/values-xx/strings.xml` and registered in
   `MainActivity` (`LANGUAGES` and `LANGUAGE_NAMES`).
